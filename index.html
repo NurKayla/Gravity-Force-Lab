@@ -1,0 +1,866 @@
+<!doctype html>
+<html lang="id"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Gravity Force Lab — Laboratorium Virtual</title>
+  <meta name="description" content="Laboratorium virtual interaktif untuk mempelajari Hukum Gravitasi Universal Newton.">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&amp;family=Fraunces:wght@600;700&amp;display=swap" rel="stylesheet">
+  <style>
+    :root{--navy:#091d3b;--ink:#102847;--muted:#536784;--panel:#fff;--pale:#eaf5ff;--line:#d7e6f3;--blue:#1569b2;--gold:#ffce52;--scale:1}
+    *{box-sizing:border-box}html{font-size:calc(16px * var(--scale))}body{margin:0;font-family:"DM Sans",sans-serif;color:#fff;background:#091d3b}button,input,select,textarea{font:inherit}button{cursor:pointer}button:disabled{opacity:.55;cursor:not-allowed}:focus-visible{outline:3px solid #ffce52;outline-offset:3px}
+    .app-shell{width:100%;min-height:calc(100 * min(var(--vh,1vh),1vh));background:radial-gradient(circle at 90% 7%,#204b79 0,transparent 35%),radial-gradient(circle at 8% 75%,#183967 0,transparent 38%),#091d3b;position:relative;overflow-x:hidden}.app-shell:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.27;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:43px 43px}.app-shell>*{position:relative}.dark-mode{--panel:#142c4c;--ink:#f4f8ff;--muted:#c3d5e9;--pale:#1d4265;--line:#386183}.no-motion *, .no-motion *:before{animation:none!important;transition:none!important}
+    header{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:1.1rem 1.25rem;border-bottom:1px solid #ffffff26;flex-wrap:wrap}.unsri-logo{width:clamp(34px,4vw,52px);height:auto;max-height:42px;object-fit:contain;object-position:center;flex:0 0 auto;filter:drop-shadow(0 3px 8px #0006)}.brand{font-weight:800;letter-spacing:.02em;font-size:1.15rem;white-space:nowrap;flex:0 0 auto}.brand-mark{display:inline-grid;place-items:center;width:2.25rem;height:2.25rem;border-radius:12px;background:var(--gold);color:#102847;margin-right:.55rem}.header-actions{display:flex;align-items:center;justify-content:flex-end;gap:.5rem;flex-wrap:wrap;margin-left:auto}.header-actions button,.header-actions select{background:#ffffff17;color:white;border:1px solid #ffffff50;border-radius:12px;padding:.55rem .8rem}.header-actions select option{color:#102847}.unsri-lockup{display:flex;align-items:center;gap:.45rem;margin-left:.15rem}.unsri-name{font-size:.78rem;font-weight:700;white-space:nowrap;color:#fff}
+    main{width:100%;max-width:1320px;margin:auto;padding:1.5rem 1.5rem 5rem}.page{display:none;animation:appear .35s ease}.page.active{display:block}@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.eyebrow{color:var(--gold);text-transform:uppercase;letter-spacing:.18em;font-weight:800;font-size:.75rem}.page-heading{margin:0 0 .35rem;font-family:Fraunces,serif;font-weight:700;font-size:clamp(2rem,4vw,3.4rem);line-height:1.12}.lead{color:#d6e7fb;margin:0 0 1.5rem}.panel{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:22px;padding:1.3rem;box-shadow:0 16px 34px #0002;min-width:0}.panel h2{font-weight:800;font-size:1.15rem;margin:0 0 .85rem}.panel h3{font-size:1rem;font-weight:800;margin:1rem 0 .5rem}.panel p,.panel li{line-height:1.58}.muted{color:var(--muted)}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.gridwide{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:1rem}.stack{display:grid;gap:1rem}.mini{background:var(--pale);border:1px solid var(--line);border-radius:15px;padding:.9rem}.gravity-demo{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 58%,#173f70 0,#0b2448 70%);color:#e8fbff;min-height:150px}.gravity-demo:before{content:"";position:absolute;inset:10% 12%;background:linear-gradient(90deg,transparent 49.6%,#8be9ff2b 49.6%,#8be9ff2b 50.4%,transparent 50.4%);opacity:.7}.gravity-demo:after{content:"";position:absolute;left:calc(27% + .55rem);top:3.1rem;width:2px;height:58px;background:linear-gradient(#8be9ff00,#8be9ff99,#8be9ff00);opacity:.65;animation:gravity-trail 3.8s cubic-bezier(.45,0,.25,1) infinite}.gravity-earth{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);width:58px;height:58px;border-radius:50%;background:radial-gradient(circle at 30% 25%,#bdf6ff,#3b9bd0 45%,#12385e 100%);box-shadow:0 0 22px #70d9ff88;z-index:2}.gravity-apple{position:absolute;left:50%;top:50%;font-size:1.55rem;z-index:3;transform-origin:50% 50%;animation:gravity-orbit-natural 7.6s linear infinite;filter:drop-shadow(0 2px 3px #001b3888) drop-shadow(0 0 7px #bdf6ff);will-change:transform,filter}.gravity-apple:before{content:"";position:absolute;z-index:-1;width:42px;height:12px;left:-28px;top:10px;border-radius:50%;background:linear-gradient(90deg,transparent,#8be9ff55,transparent);filter:blur(4px);opacity:.55;transform:rotate(-18deg);animation:gravity-trail-fade 7.6s linear infinite}.gravity-apple:after{content:"↓";position:absolute;left:50%;top:1.9rem;transform:translateX(-50%);color:#ffea70;font-size:1.35rem;text-shadow:0 0 8px #ffce52;animation:gravity-arrow-aim 7.6s linear infinite}.gravity-demo:hover .gravity-apple,.gravity-demo:active .gravity-apple{animation-duration:7.6s}.gravity-demo:hover:after,.gravity-demo:active:after{opacity:.9}@keyframes gravity-orbit-natural{0%{transform:translate(-80px,-2px) rotate(0deg) scale(1.08)}12.5%{transform:translate(-67px,-25px) rotate(0deg) scale(1.04)}25%{transform:translate(-34px,-39px) rotate(0deg) scale(.98)}37.5%{transform:translate(8px,-42px) rotate(0deg) scale(.94)}50%{transform:translate(45px,-27px) rotate(0deg) scale(.92)}62.5%{transform:translate(62px,0) rotate(0deg) scale(.94)}75%{transform:translate(48px,27px) rotate(0deg) scale(.99)}87.5%{transform:translate(8px,39px) rotate(0deg) scale(1.04)}100%{transform:translate(-80px,-2px) rotate(0deg) scale(1.08)}}@keyframes gravity-trail-fade{0%{opacity:.05;transform:translateX(26px) scaleX(.35)}18%{opacity:.55;transform:translateX(8px) scaleX(1)}42%{opacity:.3;transform:translateX(-6px) scaleX(.82)}70%{opacity:.12;transform:translateX(-18px) scaleX(.55)}100%{opacity:.05;transform:translateX(26px) scaleX(.35)}}@keyframes gravity-arrow-aim{0%,100%{opacity:.68;transform:translateX(-50%) rotate(8deg)}50%{opacity:.9;transform:translateX(-50%) rotate(-8deg)}}.goldbox{background:#fff4d2;color:#34405c;border:1px solid #f5df9f;border-radius:16px;padding:1rem}.btn{border-radius:12px;padding:.7rem 1rem;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:700;transition:transform .18s,filter .18s}.btn:hover{transform:translateY(-2px);filter:brightness(.95)}.primary{background:var(--gold);border-color:var(--gold);color:#17263f}.blue{background:#1569b2;border-color:#1569b2;color:#fff}.danger{color:#9b2436}.row-actions{display:flex;gap:.55rem;flex-wrap:wrap;align-items:center}.bottom-nav{display:flex;justify-content:space-between;gap:1rem;margin-top:1.3rem}.progress-track{height:6px;background:#ffffff2b;border-radius:20px;overflow:hidden;max-width:1320px;margin:auto}.progress-fill{height:100%;width:0;background:var(--gold);transition:width .3s}.progress-caption{text-align:right;color:#d5e6f8;font-size:.8rem;max-width:1320px;margin:.4rem auto 0;padding:0 1.5rem}
+    .hero{min-height:590px;display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);align-items:center;gap:2.5rem}.hero h1{font-family:Fraunces,serif;font-size:clamp(3.2rem,6.5vw,6.2rem);line-height:1.01;margin:.5rem 0;letter-spacing:-.045em}.hero-copy{max-width:610px;padding-left:clamp(.5rem,2.5vw,2rem);animation:hero-copy-in .8s cubic-bezier(.2,.75,.25,1) both}.hero-copy p{color:#d8e8fa;line-height:1.75;max-width:540px}.hero-copy h1 + h2{margin-top:1.15rem}.hero-copy .btn{margin-top:.85rem}.hero-art{height:500px;position:relative;background:radial-gradient(ellipse at 50% 48%,#43d9ff45 0,#5146a83d 30%,transparent 70%);border-radius:50%;filter:saturate(1.15);animation:hero-art-in 1s .12s cubic-bezier(.2,.75,.25,1) both}.hero-art:before{content:"";position:absolute;inset:8% 3%;border:1px solid #8be9ff52;border-radius:50%;transform:rotate(-18deg) scaleY(.48);box-shadow:0 0 0 18px #8be9ff0d,0 0 0 42px #8b5cf60b;animation:hero-orbit 9s ease-in-out infinite}.hero-orb{position:absolute;border-radius:50%;box-shadow:inset -24px -26px 34px #001e4780,10px 12px 30px #020b2180,0 0 48px #70c8ff88;z-index:2}.hero-orb.one{width:164px;height:164px;background:radial-gradient(circle at 30% 25%,#fff4d1,#ffce52 24%,#d88a24 68%,#6b321e);top:23%;left:10%;animation:orb-one 9s ease-in-out infinite}.hero-orb.two{width:112px;height:112px;background:radial-gradient(circle at 30% 25%,#e8fbff,#79d4ff 24%,#287bb7 68%,#0b315c);top:34%;right:12%;animation:orb-two 9s ease-in-out infinite reverse}.hero-arrow{position:absolute;top:112px;left:38%;font-size:2.7rem;color:var(--gold);font-weight:800}.student{display:none}.hero-orbit{position:absolute;inset:11% 7%;border:1px solid #8be9ff5c;border-radius:50%;transform:rotate(-17deg) scaleY(.48);box-shadow:0 0 0 14px #8be9ff12,0 0 0 30px #8b5cf610;animation:hero-orbit 8s ease-in-out infinite}.hero-field{position:absolute;inset:4%;border-radius:50%;background-image:radial-gradient(circle,#b9f3ff 0 1px,transparent 2px),radial-gradient(circle,#ffce52 0 1px,transparent 2px);background-size:83px 71px,115px 90px;opacity:.5;animation:hero-field-flow 13s linear infinite}.hero-vector{position:absolute;top:47%;left:43%;z-index:3;color:#ffea70;font-size:2rem;font-weight:700;letter-spacing:0;line-height:1;text-shadow:0 0 8px #ffce52,0 0 18px #8be9ff;animation:vector-drift 2.8s ease-in-out infinite}.hero-arrow{display:flex;position:absolute;top:50%;left:28%;width:44%;height:34px;align-items:center;justify-content:space-between;z-index:4;pointer-events:none;font-size:0;filter:drop-shadow(0 0 7px #8be9ff99)}.hero-arrow:before{content:"";position:absolute;left:8%;right:8%;top:50%;height:2px;background:linear-gradient(90deg,transparent,#7de7ff99 18%,#a78bfa 50%,#7de7ff99 82%,transparent);box-shadow:0 0 10px #8be9ff88;transform:translateY(-50%);opacity:.72}.hero-arrow span{position:relative;display:block;width:34%;height:14px;animation:gravity-flow-right 3.2s ease-in-out infinite}.hero-arrow span:first-child{animation-delay:-1.6s}.hero-arrow span:before{content:"";position:absolute;top:5px;height:3px;border-radius:999px}.hero-arrow span:first-child:before{left:0;right:13px;background:linear-gradient(90deg,transparent,#ffce52,#c4b5fd)}.hero-arrow span:first-child:after{content:"";position:absolute;right:0;top:1px;width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:10px solid #ffea70;filter:drop-shadow(0 0 5px #ffce52)}.hero-arrow span:last-child{animation-name:gravity-flow-left}.hero-arrow span:last-child:before{left:13px;right:0;background:linear-gradient(90deg,#c4b5fd,#8be9ff,transparent)}.hero-arrow span:last-child:after{content:"";position:absolute;left:0;top:1px;width:0;height:0;border-top:6px solid transparent;border-bottom:6px solid transparent;border-right:10px solid #e8fbff;filter:drop-shadow(0 0 5px #8be9ff)}@keyframes gravity-flow-right{0%,100%{opacity:.5;filter:brightness(.85);transform:scaleX(.92)}50%{opacity:1;filter:brightness(1.25);transform:scaleX(1.04)}}@keyframes gravity-flow-left{0%,100%{opacity:.5;filter:brightness(.85);transform:scaleX(-.92)}50%{opacity:1;filter:brightness(1.25);transform:scaleX(-1.04)}}.hero-vector-bottom{position:absolute;top:72%;left:50%;z-index:3;color:#ffea70;font-size:1.7rem;font-weight:700;line-height:1;text-shadow:0 0 8px #ffce52,0 0 18px #8be9ff;animation:vector-flow-bottom 3.2s ease-in-out infinite}.hero-vector-label{position:absolute;top:64%;left:50%;transform:translateX(-50%);z-index:4;color:#c9f7ff;background:#082b4dcc;border:1px solid #8be9ff66;border-radius:8px;padding:.2rem .45rem;font-size:.62rem;font-weight:800;white-space:nowrap}.hero-field-lines{position:absolute;inset:21% 18%;border:1px dashed #7de7ff55;border-radius:50%;transform:rotate(20deg) scaleY(.55);box-shadow:0 0 0 18px #7de7ff0d,0 0 0 36px #8b5cf60b;animation:hero-field-breathe 4.5s ease-in-out infinite}.hero-field-lines:before,.hero-field-lines:after{content:"";position:absolute;inset:14% -10%;border:1px solid #7de7ff38;border-radius:50%;transform:rotate(28deg)}.hero-field-lines:after{inset:28% 8%;transform:rotate(-25deg)}@keyframes hero-field-flow{to{background-position:115px 90px,-83px 71px}}@keyframes hero-vector-pulse{0%,100%{transform:scale(1);opacity:.78}50%{transform:scale(1.12);opacity:1}}@keyframes hero-field-breathe{50%{transform:rotate(20deg) scaleY(.55) scale(1.04);opacity:.85}}.feature-strip{display:flex;gap:.75rem;flex-wrap:wrap}.feature-strip span{border:1px solid #ffffff4d;border-radius:15px;padding:.8rem 1rem;background:#ffffff12}
+    /* Perubahan visual dibatasi pada judul utama yang dipilih. */
+    #page-0{position:relative;isolation:isolate;overflow:hidden}
+    #page-0:before{content:"";position:absolute;inset:-8rem -10%;z-index:-2;pointer-events:none;background:radial-gradient(ellipse at 18% 24%,#16bfe833 0,transparent 28%),radial-gradient(ellipse at 78% 18%,#8b5cf633 0,transparent 30%),radial-gradient(ellipse at 68% 88%,#1769b833 0,transparent 34%),linear-gradient(135deg,#071a3d 0%,#10154a 48%,#210f42 100%);animation:home-nebula 18s ease-in-out infinite alternate}
+    #page-0:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.5;background-image:radial-gradient(circle at 8% 18%,#fff 0 1px,transparent 1.8px),radial-gradient(circle at 23% 72%,#8be9ff 0 1px,transparent 2px),radial-gradient(circle at 51% 12%,#fff 0 1.5px,transparent 2.4px),radial-gradient(circle at 86% 34%,#ffce52 0 1px,transparent 2px),radial-gradient(circle at 74% 78%,#c4b5fd 0 1px,transparent 2px),radial-gradient(#b9e8ff 0 1px,transparent 1.8px);background-size:auto,auto,auto,auto,auto,47px 47px;animation:home-stars 26s linear infinite}
+    @keyframes home-nebula{from{transform:scale(1) translate3d(0,0,0)}to{transform:scale(1.06) translate3d(1.5%, -1%,0)}}
+    @keyframes home-stars{from{background-position:0 0,0 0,0 0,0 0,0 0,0 0}to{background-position:8px 5px,-6px 8px,5px -7px,-7px 4px,6px -5px,47px 47px}}
+    #home-title{max-width:max-content;text-wrap:balance;letter-spacing:-.035em;text-shadow:0 4px 24px #83d2ff65,0 1px 2px #06152e;transition:text-shadow .25s ease}
+    #home-title:hover{ text-shadow:0 4px 30px #9bdcffab,0 1px 2px #06152e }
+    #page-0 .hero-copy{position:relative;z-index:2}
+    #page-0 .hero-art{background:radial-gradient(ellipse at 50% 48%,#43d9ff38 0,#5146a833 32%,transparent 68%);filter:saturate(1.08)}
+    #page-0 .hero-art:before{content:"";position:absolute;inset:10% 8%;border:1px solid #7de7ff55;border-radius:50%;transform:rotate(-18deg) scaleY(.5);box-shadow:0 0 0 18px #7de7ff12,0 0 0 38px #8b5cf610;animation:hero-orbit 8s ease-in-out infinite}
+    #page-0 .hero-art:after{content:"✦  ·  ˚  ·  ✧  ·  ˚  ·  ✦";position:absolute;inset:8% 4%;color:#b9f3ff99;font-size:1.25rem;letter-spacing:1.5rem;line-height:2.8;transform:rotate(-12deg);opacity:.7;animation:hero-dust 14s linear infinite}
+    @keyframes hero-orbit{50%{transform:rotate(-14deg) scaleY(.5) scale(1.035);opacity:.75}}
+    @keyframes hero-dust{to{transform:rotate(-12deg) translate3d(-16px,10px,0)}}
+    @keyframes hero-copy-in{from{opacity:0;transform:translate3d(-24px,14px,0)}to{opacity:1;transform:none}}@keyframes hero-art-in{from{opacity:0;transform:translate3d(24px,8px,0) scale(.94)}to{opacity:1;transform:none}}@keyframes orb-one{0%{transform:translate3d(0,0,0) rotate(0deg)}25%{transform:translate3d(14%,-8%,0) rotate(90deg) scale(1.05)}50%{transform:translate3d(24%,8%,0) rotate(180deg) scale(1.02)}75%{transform:translate3d(10%,18%,0) rotate(270deg) scale(.98)}100%{transform:translate3d(0,0,0) rotate(360deg)}}@keyframes orb-two{0%{transform:translate3d(0,0,0) rotate(0deg)}25%{transform:translate3d(-20%,13%,0) rotate(-90deg) scale(.96)}50%{transform:translate3d(-31%,-4%,0) rotate(-180deg) scale(.92)}75%{transform:translate3d(-12%,-17%,0) rotate(-270deg) scale(.98)}100%{transform:translate3d(0,0,0) rotate(-360deg)}}.hero-orb:before{content:"";position:absolute;inset:-22%;border-radius:50%;background:radial-gradient(circle,transparent 48%,#8be9ff42 56%,transparent 68%);filter:blur(6px);opacity:.7;animation:orb-trail 3.8s ease-in-out infinite}.hero-orb.two:before{background:radial-gradient(circle,transparent 48%,#ffce5248 56%,transparent 68%);animation-delay:-1.8s}.hero-art{--pointer-x:0px;--pointer-y:0px;transform:translate3d(var(--pointer-x),var(--pointer-y),0)}.hero-art .hero-field,.hero-art .hero-field-lines{transform:translate3d(calc(var(--pointer-x)*.35),calc(var(--pointer-y)*.35),0)}@keyframes orb-trail{0%,100%{transform:scale(.9);opacity:.35}50%{transform:scale(1.18);opacity:.85}}@keyframes vector-drift{0%,100%{transform:translateX(0) scaleX(.82);opacity:.72}50%{transform:translateX(12px) scaleX(1.18);opacity:1}}@keyframes vector-flow-bottom{0%,100%{transform:translateY(0) scaleX(.9);opacity:.62}50%{transform:translateY(7px) scaleX(1.08);opacity:1}}.hero-vector{animation:vector-drift 2.8s ease-in-out infinite}.hero-copy .btn{box-shadow:0 10px 28px #ffce5248;transition:transform .22s,box-shadow .22s,filter .22s}.hero-copy .btn:hover{transform:translateY(-5px) scale(1.04);box-shadow:0 16px 34px #ffce526b;filter:brightness(1.08)}@media(prefers-reduced-motion:reduce){#page-0:before,#page-0:after,#page-0 .hero-art:before,#page-0 .hero-art:after,.hero-copy,.hero-art,.hero-orb,.hero-orb:before,.hero-vector,.hero-vector-bottom{animation:none!important;transform:none!important}}
+    .sim-stage{height:275px;border-radius:19px;background:radial-gradient(ellipse at 50% 48%,#3479aa 0,#173e68 32%,#0b2448 66%,#061731 100%);position:relative;overflow:hidden;color:white;margin:1rem 0;box-shadow:inset 0 0 70px #020d24,0 0 0 1px #75cfff26,0 14px 30px #00112666}.sim-stage:before{content:"";position:absolute;inset:0;background-image:radial-gradient(circle at 12% 22%,#fff 0 1px,transparent 1.5px),radial-gradient(circle at 78% 18%,#d9f5ff 0 1px,transparent 1.5px),radial-gradient(circle at 91% 72%,#fff 0 1px,transparent 1.5px),radial-gradient(circle at 28% 82%,#b9e8ff 0 1px,transparent 1.5px),radial-gradient(#fff 1px,transparent 1.5px);background-size:auto,auto,auto,auto,34px 34px;opacity:.42;animation:star-drift 18s linear infinite}.sim-stage:after{content:"";position:absolute;inset:8% 12%;border:1px solid #75cfff2e;border-radius:50%;transform:rotate(-12deg) scaleY(.48);box-shadow:0 0 0 12px #75cfff0b,0 0 0 25px #75cfff08;pointer-events:none;z-index:1}.sim-stage:before{background-image:linear-gradient(#75cfff12 1px,transparent 1px),linear-gradient(90deg,#75cfff12 1px,transparent 1px),radial-gradient(circle at 12% 22%,#fff 0 1px,transparent 1.5px),radial-gradient(circle at 78% 18%,#d9f5ff 0 1px,transparent 1.5px),radial-gradient(circle at 91% 72%,#fff 0 1px,transparent 1.5px),radial-gradient(circle at 28% 82%,#b9e8ff 0 1px,transparent 1.5px),radial-gradient(#fff 1px,transparent 1.5px);background-size:34px 34px,34px 34px,auto,auto,auto,auto,34px 34px}.field-contours{position:absolute;inset:12% 17%;border:1px solid #7de7ff45;border-radius:50%;transform:rotate(-10deg) scaleY(.55);box-shadow:0 0 0 16px #7de7ff12,0 0 0 32px #7de7ff0d,0 0 0 48px #7de7ff08;z-index:1;animation:field-breathe 4s ease-in-out infinite}.field-contours:before,.field-contours:after{content:"";position:absolute;inset:15% -10%;border:1px dashed #7de7ff38;border-radius:50%;transform:rotate(24deg)}.field-contours:after{inset:28% 8%;transform:rotate(-25deg)}.gravity-particles{position:absolute;inset:0;z-index:1;overflow:hidden;background-image:radial-gradient(circle,#ffce52 0 2px,transparent 3px),radial-gradient(circle,#8be9ff 0 1px,transparent 2px);background-size:115px 90px,83px 71px;animation:particle-flow 12s linear infinite;opacity:.42}.sim-callout{position:absolute;z-index:4;background:#082b4dcc;border:1px solid #8be9ff66;color:#e8fbff;border-radius:8px;padding:.18rem .4rem;font-size:.62rem;font-weight:800;white-space:nowrap;box-shadow:0 3px 12px #00112688}.callout-pull{top:8%;left:50%;transform:translateX(-50%);color:#ffea9a}.callout-formula{bottom:7%;left:50%;transform:translateX(-50%);color:#bdf6ff}.sim-legend{position:absolute;right:.55rem;bottom:.55rem;z-index:5;background:#061a32cc;border:1px solid #8be9ff44;border-radius:9px;padding:.35rem .5rem;font-size:.6rem;line-height:1.45;color:#dff8ff}.sim-legend b{display:block;color:#ffce52}.sim-status{position:absolute;top:.55rem;right:.55rem;z-index:5;border-radius:999px;background:#16805cdd;color:#eafff4;padding:.25rem .5rem;font-size:.62rem;font-weight:800;letter-spacing:.04em}.force-arrow{min-width:58px;text-align:center}.force-arrow::first-letter{font-size:2.4rem}.force-arrow{font-size:.62rem;line-height:1.15}.force-arrow span{display:block;font-size:2.2rem;line-height:.8;color:#ffea70}@keyframes particle-flow{from{background-position:0 0,0 0}to{background-position:115px 90px,-83px 71px}}@keyframes field-breathe{0%,100%{opacity:.52;transform:rotate(-10deg) scaleY(.55) scale(1)}50%{opacity:.9;transform:rotate(-10deg) scaleY(.55) scale(1.035)}}@keyframes star-drift{from{background-position:0 0,0 0,0 0,0 0,0 0}to{background-position:12px 8px,-10px 6px,8px -10px,-6px 10px,34px 34px}}.sim-object{position:absolute;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center;border-radius:50%;box-shadow:inset -12px -12px 20px #00183188,0 0 25px #75ccff66,0 0 0 5px #75cfff12;transition:width .2s,height .2s,left .2s;z-index:2}.sim-object.first:not(.satellite):after,.sim-object.second:not(.satellite):after{content:"";position:absolute;inset:10% 18% 52% 18%;border-radius:50%;background:linear-gradient(180deg,#ffffffa8,transparent);filter:blur(1px);pointer-events:none}.sim-object.first:not(.satellite){background:radial-gradient(circle at 30% 25%,#d9f7ff 0 7%,#82dcff 18%,#3c9fd5 62%,#15527f 100%)}.sim-object.second:not(.satellite){background:radial-gradient(circle at 30% 25%,#fff0c7 0 7%,#ffd08b 18%,#ed8d4e 62%,#8c3e35 100%)}.sim-object.first{background:#64c7fa}.sim-object.second{background:#ffb366}.sim-object.cube{border-radius:13%}.sim-object.prism{clip-path:polygon(50% 0,100% 90%,0 90%);border-radius:0}.sim-object.satellite{border-radius:18%;background:linear-gradient(145deg,#9fb8c9 0%,#58758d 48%,#273f59 100%);border:2px solid #b9d0dd;box-shadow:inset -10px -10px 16px #10283d99,0 0 0 2px #203d58,0 0 22px #75ccff66;z-index:2}.sim-object.satellite:before,.sim-object.satellite:after{content:"";position:absolute;top:34%;width:46%;height:32%;background:repeating-linear-gradient(90deg,#173b61 0 10px,#6eafd0 10px 12px),linear-gradient(#5e9ec3,#244b70);border:2px solid #9fc5d8;box-shadow:inset 0 0 0 1px #1b4569;z-index:-1}.sim-object.satellite:before{right:100%;margin-right:5px}.sim-object.satellite:after{left:100%;margin-left:5px}.sim-object.satellite .center-dot{width:18%;height:18%;background:#dceaf0;border-color:#294761;box-shadow:0 -24px 0 -5px #d5e7ed}.sim-object.satellite{isolation:isolate}.sim-object.satellite span:after{content:"Satelit";position:absolute;top:112%;left:50%;transform:translateX(-50%);font-size:.62rem;font-weight:800;color:#d9edf8;background:#183652dd;border-radius:6px;padding:.12rem .32rem;white-space:nowrap;letter-spacing:.02em}.sim-object.irregular{border-radius:35% 60% 40% 53%}.center-dot{width:8px;height:8px;background:#fff;border-radius:50%;border:2px solid #123b65}.distance-line{position:absolute;top:52%;border-top:2px dashed #fff9;z-index:1}.distance-label{position:absolute;top:59%;left:50%;transform:translateX(-50%);font-size:.8rem;background:#092546;padding:.2rem .6rem;border-radius:12px;white-space:nowrap}.force-arrow{position:absolute;top:48%;font-size:0;color:var(--gold);font-weight:800;z-index:3;text-shadow:0 0 8px #ffce52,0 0 18px #ffce5288;animation:force-pulse 2.4s ease-in-out infinite}.force-arrow span{display:block;font-size:2rem;line-height:1;color:var(--gold);position:relative;filter:drop-shadow(0 0 5px #8be9ff)}.force-arrow span:before{content:"";position:absolute;top:50%;height:3px;width:clamp(24px,4vw,54px);border-radius:999px;background:linear-gradient(90deg,transparent,#8be9ff,#c4b5fd);transform:translateY(-50%);animation:force-flow 1.8s ease-in-out infinite}.force-arrow span:first-child:before{left:100%}.force-arrow span:first-child:after{content:"";position:absolute;right:-10px;top:1px;width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-left:11px solid #ffea70;filter:drop-shadow(0 0 5px #ffce52)}.force-arrow span:last-child:before{right:100%;transform:translateY(-50%);background:linear-gradient(90deg,transparent,#c4b5fd,#8be9ff)}.force-arrow span:last-child:after{content:"";position:absolute;left:-10px;right:auto;top:1px;width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;border-right:11px solid #e8fbff;filter:drop-shadow(0 0 5px #8be9ff)}#arrow-a-0 span,#arrow-a-1 span{transform:rotate(0deg)}#arrow-b-0 span,#arrow-b-1 span{transform:rotate(0deg)}@keyframes force-flow{0%,100%{opacity:.45;transform:translateY(-50%) scaleX(.78)}50%{opacity:1;transform:translateY(-50%) scaleX(1.08)}}@keyframes force-pulse{0%,100%{opacity:.8}50%{opacity:1}}.mass-label{position:absolute;top:82%;font-size:.8rem;white-space:nowrap;transform:translateX(-50%);background:#071d3dcc;border:1px solid #8cdcff66;border-radius:7px;padding:.18rem .42rem;box-shadow:0 3px 10px #00112666}.distance-line{filter:drop-shadow(0 0 4px #75cfff)}.distance-label{border:1px solid #75cfff55;box-shadow:0 0 12px #75cfff22}.control{padding:.75rem 0;border-bottom:1px solid var(--line)}.control label{display:block;font-weight:700;margin-bottom:.4rem}.control-pair{display:flex;gap:.75rem;align-items:center}.control input[type=range]{flex:1;min-width:40px;accent-color:#1569b2}.control input[type=number]{width:95px;padding:.5rem;border:1px solid #91abc4;border-radius:9px;background:var(--panel);color:var(--ink)}select,textarea,input[type=text]{background:var(--panel);color:var(--ink);border:1px solid #93acc5;border-radius:10px;padding:.6rem;width:100%}textarea{min-height:78px;resize:vertical}.field{display:block;font-weight:700;margin:.8rem 0 .35rem}.formula{font-size:clamp(1.3rem,2.5vw,2rem);font-weight:800;color:var(--blue);background:var(--pale);border-radius:14px;padding:1rem;text-align:center}.force-value{font-size:1.7rem;font-weight:800;color:#125d9f;overflow-wrap:anywhere}.choice{display:block;border:1px solid var(--line);border-radius:11px;padding:.65rem;margin:.4rem 0;cursor:pointer}.choice:has(input:checked){border-color:#1569b2;background:var(--pale)}.choice input{accent-color:#1569b2;margin-right:.5rem}.table-scroll{overflow:auto;max-height:265px}table{border-collapse:collapse;width:100%;min-width:490px;font-size:.86rem}th,td{padding:.65rem;border-bottom:1px solid var(--line);text-align:left}th{background:var(--pale);position:sticky;top:0}canvas{max-width:100%;height:270px!important}.chart-box{height:300px;position:relative}.small-note{font-size:.83rem;color:var(--muted)}.status{font-weight:800;color:#1569b2}.modal-backdrop{position:fixed;inset:0;background:#04152cb8;z-index:20;display:none;align-items:center;justify-content:center;padding:1rem}.modal-backdrop.open{display:flex}.modal{background:var(--panel);color:var(--ink);border-radius:22px;padding:1.5rem;width:min(760px,100%);max-height:90%;overflow:auto;box-shadow:0 25px 80px #0008}.about-modal{margin-left:auto;height:100%;max-height:none;width:min(460px,100%);border-radius:22px 0 0 22px}.modal-top{display:flex;justify-content:space-between;align-items:center;gap:1rem}.icon-button{border:0;background:var(--pale);color:var(--ink);border-radius:9px;padding:.45rem .7rem;font-weight:800}.settings-layout{display:grid;grid-template-columns:130px 1fr;gap:1rem}.tabs{display:grid;align-content:start;gap:.4rem}.tabs button[aria-selected=true],.segmented button.active{background:#1569b2;color:white}.settings-tab{display:none}.settings-tab.active{display:block}.setting-row{display:flex;justify-content:space-between;gap:1rem;align-items:center;margin:.8rem 0}.setting-row input[type=range]{width:50%;accent-color:#1569b2}.segmented{display:flex;gap:.4rem;flex-wrap:wrap}.toast{position:fixed;right:1rem;bottom:1rem;z-index:40;background:#fff;color:#102847;border-left:5px solid #1569b2;padding:.85rem 1.2rem;border-radius:10px;box-shadow:0 10px 30px #0005;display:none;max-width:370px}.toast.show{display:block}.audio-dock{position:relative;z-index:1;width:min(1320px,calc(100% - 3rem));margin:0 auto 1.5rem;background:#fff;color:#102847;border:1px solid #d7e6f3;border-radius:16px;padding:.65rem .85rem;box-shadow:0 8px 22px #0003}.audio-dock-top{display:flex;justify-content:space-between;gap:1rem;align-items:center;margin-bottom:.35rem}.audio-dock-top span{color:#536784;font-size:.78rem}.audio-dock .btn{padding:.35rem .58rem;font-size:.78rem;line-height:1.1;min-height:1.85rem}.audio-dock .row-actions{gap:.35rem}.narration-script{margin:.5rem 0 0;max-height:9rem;overflow:auto;line-height:1.55;color:#102847}.list-line{padding:.7rem;border-bottom:1px solid var(--line)}.done{color:#16805c;font-weight:800}.pending{color:var(--muted)}@media(max-width:850px){.grid2,.gridwide,.hero{grid-template-columns:1fr}.hero-art{height:280px}.student{font-size:5rem}.settings-layout{grid-template-columns:1fr}.tabs{display:flex}.panel{padding:1rem}header{padding:1rem}main{padding:1.1rem 1rem 5rem}}@media(max-width:600px){.audio-dock{width:calc(100% - 2rem);margin-bottom:1rem}.audio-dock-top{gap:.5rem}.audio-dock .row-actions{flex-wrap:nowrap;overflow-x:auto}.audio-dock .btn{white-space:nowrap}}@media(max-width:500px){.hero-orb.one{left:3%}.hero-orb.two{right:3%}.student{left:31%}.header-actions button{font-size:.85rem}}
+
+    .unsri-logo-text{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#fff;color:#17467a;border:2px solid #ffce52;font-weight:900;font-size:.7rem;letter-spacing:-.04em;box-shadow:0 3px 10px #0004;flex:0 0 auto}
+    #account-open{background:#ffce52;color:#102847;border:1px solid #ffce52;border-radius:12px;padding:.55rem .8rem;font-weight:800}
+    .account-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+    .account-note{padding:.85rem 1rem;border-radius:12px;background:var(--pale);border:1px solid var(--line);font-size:.9rem;line-height:1.5}
+    .account-form{display:grid;gap:.6rem}
+    .account-form input,.account-form select{width:100%;padding:.7rem;border:1px solid #93acc5;border-radius:10px;background:var(--panel);color:var(--ink)}
+    .teacher-table{overflow:auto}.teacher-table table{min-width:650px}
+    .mc-feedback{min-height:1.3em;margin:.5rem 0 0;font-weight:800}
+    .feedback-correct{color:#16805c!important}.feedback-wrong{color:#b42335!important}
+    .role-pill{display:inline-block;border-radius:999px;padding:.2rem .55rem;background:#eaf5ff;color:#155a92;font-size:.78rem;font-weight:800}
+    @media(max-width:650px){.account-grid{grid-template-columns:1fr}.unsri-name{display:none}}
+
+
+    .unsri-logo{display:block;width:48px;height:48px;object-fit:contain;flex:0 0 auto;background:#fff;border-radius:50%;padding:2px}
+
+
+    /* Penyegaran visual halaman sampul Gravity Force Lab */
+    #page-0{padding:clamp(1rem,2vw,1.8rem);border:1px solid #9de7ff1c;border-radius:30px;background:linear-gradient(135deg,#06152b9c 0%,#0a2452a6 48%,#15164aa6 100%);box-shadow:0 28px 90px #020b1c55,inset 0 1px 0 #ffffff13}
+    #page-0:before{inset:-5rem -6%;opacity:.95;background:radial-gradient(ellipse at 14% 20%,#14d9f833 0,transparent 29%),radial-gradient(ellipse at 83% 16%,#9d65ff38 0,transparent 31%),radial-gradient(ellipse at 72% 88%,#1769b84a 0,transparent 37%),linear-gradient(135deg,#06152b 0%,#0b2450 43%,#171344 76%,#081b37 100%);animation:home-nebula 18s ease-in-out infinite alternate}
+    #page-0:after{opacity:.72}
+    #page-0 .hero{min-height:560px;gap:clamp(1.2rem,3vw,3.5rem)}
+    #page-0 .hero-copy{padding:clamp(.25rem,2vw,1.5rem);max-width:660px}
+    .cover-kicker{display:inline-flex;align-items:center;gap:.55rem;padding:.55rem .85rem;border:1px solid #8be9ff55;border-radius:999px;background:linear-gradient(90deg,#0b4166a8,#30225ca8);box-shadow:0 8px 24px #00112655;letter-spacing:.12em}
+    .kicker-dot{width:8px;height:8px;border-radius:50%;background:#70f0ff;box-shadow:0 0 12px #70f0ff;display:inline-block}
+    .cover-kicker-tag{font-size:.61rem;letter-spacing:.12em;color:#aeeeff;border-left:1px solid #ffffff45;padding-left:.6rem}
+    #home-title{font-size:clamp(3.5rem,7.4vw,7rem);line-height:.94;margin:1.15rem 0 .9rem;background:linear-gradient(100deg,#fff 8%,#bcefff 46%,#ffe08a 88%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 8px 22px #3bc9ff22);max-width:9ch}
+    #page-0 .hero-copy h2{font-size:clamp(1.15rem,2vw,1.65rem);line-height:1.35;color:#e7f4ff;max-width:490px;margin:.8rem 0}
+    #page-0 .hero-copy p{font-size:1rem;color:#bfd4ed;line-height:1.85;max-width:500px}
+    #page-0 #start{display:inline-flex;align-items:center;gap:.75rem;border:1px solid #ffe9a4;border-radius:14px;padding:1rem 1.35rem;font-size:1rem;background:linear-gradient(135deg,#ffe88a,#ffbf39)!important;color:#182b49!important;box-shadow:0 10px 0 #9e6d1e44,0 18px 34px #ffca5240;position:relative;overflow:hidden}
+    #page-0 #start:after{content:"↗";font-size:1.2rem;font-weight:900;transition:transform .2s}
+    #page-0 #start:hover:after{transform:translate(3px,-3px)}
+    #page-0 .hero-art{height:clamp(320px,39vw,510px);border-radius:50%;background:radial-gradient(ellipse at 50% 48%,#37d9ff2b 0,#6553db25 34%,transparent 69%);filter:saturate(1.2)}
+    #page-0 .hero-art:before{inset:10% 5%;border:1px solid #8be9ff6b;box-shadow:0 0 0 18px #8be9ff0d,0 0 0 42px #8b5cf612,0 0 55px #23caff0b}
+    #page-0 .hero-orb.one{width:clamp(112px,14vw,174px);height:clamp(112px,14vw,174px);background:radial-gradient(circle at 29% 23%,#fff9d8 0,#ffe36a 20%,#ffae35 51%,#a64b24 78%,#45204d 100%);box-shadow:inset -24px -28px 38px #39144b66,12px 18px 36px #020b2180,0 0 55px #ffc65c55}
+    #page-0 .hero-orb.two{width:clamp(84px,10vw,122px);height:clamp(84px,10vw,122px);background:radial-gradient(circle at 28% 24%,#fff 0,#b7f5ff 19%,#4e9bff 48%,#3532a5 77%,#111d53 100%);box-shadow:inset -20px -22px 32px #08103d88,10px 14px 30px #020b2180,0 0 48px #6cd9ff77}
+    #page-0 .hero-field-lines{border-color:#7de7ff77;box-shadow:0 0 0 18px #7de7ff0c,0 0 0 36px #8b5cf60a}
+    #page-0 .feature-strip{gap:.8rem;margin-top:.15rem;padding:0 .4rem .35rem}
+    #page-0 .feature-strip span{flex:1 1 170px;min-width:0;display:grid;grid-template-columns:36px 1fr;column-gap:.7rem;align-items:center;padding:1rem 1.1rem;border:1px solid #9bdfff30;border-radius:17px;background:linear-gradient(135deg,#ffffff12,#ffffff05);box-shadow:0 12px 26px #020b2430;backdrop-filter:blur(8px);transition:transform .2s,border-color .2s,background .2s}
+    #page-0 .feature-strip span:hover{transform:translateY(-4px);border-color:#8be9ff80;background:#ffffff15}
+    #page-0 .cover-feature-icon{grid-row:span 2;width:36px;height:36px;display:grid;place-items:center;border-radius:12px;background:#6ddfff1b;color:#ffe082;font-style:normal;font-size:1.25rem}
+    #page-0 .feature-strip b{font-size:.92rem;color:#f4f9ff}
+    #page-0 .feature-strip small{font-size:.73rem;color:#a9c3df;margin-top:.15rem}
+    #page-0 .hero-art .hero-vector,#page-0 .hero-art .hero-vector-bottom{filter:drop-shadow(0 0 8px #ffce52)}
+    @media(max-width:850px){
+      #page-0{padding:1rem;border-radius:22px}
+      #page-0 .hero{min-height:0;padding:.5rem 0 1rem;gap:.4rem}
+      #page-0 .hero-copy{padding:.6rem .4rem}
+      #home-title{max-width:100%;font-size:clamp(3.3rem,13vw,5.4rem)}
+      #page-0 .hero-art{height:300px;max-width:540px;width:100%;margin:auto}
+      #page-0 .feature-strip span{flex:1 1 145px;padding:.8rem}
+    }
+    @media(prefers-reduced-motion:reduce){#page-0 .feature-strip span{transition:none}}
+
+
+    /* Cover antariksa: gunakan gambar referensi pengguna sebagai latar, dengan gerakan 3D lembut */
+    #page-0{
+      position:relative;isolation:isolate;overflow:hidden;
+      background:#030b1c!important;
+      border:1px solid rgba(129,196,255,.22);
+      box-shadow:0 24px 80px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.08);
+    }
+    #page-0:before{
+      content:"";position:absolute;z-index:-2;inset:-2.5%;
+      background:
+        linear-gradient(90deg,rgba(2,8,22,.38),rgba(3,10,28,.20) 48%,rgba(3,10,28,.30)),
+        url("galaxy-cover.png") center 46%/cover no-repeat;
+      
+      
+      
+    transform:perspective(1400px) scale(1.045);transform-origin:center center;animation:cover-image-3d 7s ease-in-out infinite alternate;will-change:transform;}
+
+    #page-0:after{
+      content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+      background:radial-gradient(ellipse at 50% 35%,transparent 24%,rgba(2,7,19,.12) 72%,rgba(2,7,19,.48) 100%);
+    }
+    #page-0 .hero-art{perspective:1000px;transform-style:preserve-3d;animation:hero-float 8s ease-in-out infinite}
+    #page-0 .hero-orb{transform-style:preserve-3d;will-change:transform}
+    #page-0 .hero-orb.one{animation:planet-float-one 7s ease-in-out infinite}
+    #page-0 .hero-orb.two{animation:planet-float-two 9s ease-in-out infinite}
+    #page-0 .hero-field-lines{animation:orbit-turn 28s linear infinite;transform-origin:center}
+    #page-0 .hero-copy{position:relative;z-index:2}
+    #page-0 .feature-strip{position:relative;z-index:2}
+    #page-0 .feature-strip span{background:rgba(5,17,40,.62);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+      50%{transform:scale(1.08) translate3d(.25%,-.25%,0)}
+      100%{transform:scale(1.05) translate3d(.45%,.2%,0)}
+    }
+    @keyframes hero-float{0%,100%{transform:translateY(0) rotateX(0deg)}50%{transform:translateY(-7px) rotateX(1.2deg)}}
+    @keyframes planet-float-one{0%,100%{transform:translate3d(0,0,28px) rotate(0deg)}50%{transform:translate3d(0,-12px,48px) rotate(4deg)}}
+    @keyframes planet-float-two{0%,100%{transform:translate3d(0,0,18px) rotate(0deg)}50%{transform:translate3d(7px,10px,38px) rotate(-5deg)}}
+    @keyframes orbit-turn{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}
+    @media(prefers-reduced-motion:reduce){
+      #page-0:before,#page-0 .hero-art,#page-0 .hero-orb.one,#page-0 .hero-orb.two,#page-0 .hero-field-lines{animation:none!important}
+    }
+
+  
+    /* Cover baru: satu layout HTML saja, tanpa mockup UI tertanam di gambar latar */
+    #page-0{
+      position:relative;isolation:isolate;overflow:hidden;min-height:min(790px,calc(100vh - 150px));
+      padding:clamp(1rem,2.5vw,2rem);border:1px solid rgba(139,202,255,.2);border-radius:26px;
+      background:#030b1c!important;color:#f4f8ff;
+      box-shadow:0 24px 75px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.08);
+    }
+    #page-0:before{
+      content:"";position:absolute;z-index:-2;inset:-2.5%;
+      background:linear-gradient(90deg,rgba(2,8,22,.30),rgba(3,10,28,.12) 48%,rgba(3,10,28,.22)),url("galaxy-cover.png") center 46%/cover no-repeat;
+      transform:perspective(1400px) scale(1.045);
+      transform-origin:center center;
+      animation:cover-image-3d 6s ease-in-out infinite alternate;
+      will-change:transform;
+    }
+    #page-0:after{content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;background:linear-gradient(180deg,rgba(2,8,22,.10),rgba(2,8,22,.02) 55%,rgba(2,8,22,.54))}
+    #page-0 .galaxy-cover-content{position:relative;z-index:1;max-width:1500px;margin:auto;min-height:inherit;display:flex;flex-direction:column;justify-content:center;gap:clamp(1.5rem,3vh,2.2rem)}
+    #page-0 .galaxy-copy{width:min(760px,100%);margin:clamp(1rem,3vh,2.5rem) auto 0;text-align:center;position:relative;z-index:2}
+    #page-0 .galaxy-kicker{display:inline-flex;align-items:center;gap:.65rem;padding:.55rem .9rem;border:1px solid rgba(114,218,255,.35);border-radius:999px;background:rgba(5,20,43,.62);color:#b9e9ff;font-size:.72rem;letter-spacing:.14em;font-weight:800;backdrop-filter:blur(9px)}
+    #page-0 .galaxy-status-dot{width:7px;height:7px;background:#79edff;border-radius:50%;box-shadow:0 0 12px #79edff;animation:galaxy-pulse 2.4s ease-in-out infinite}
+    #page-0 #home-title{margin:1rem 0 .6rem;max-width:none;font-family:Georgia,'Times New Roman',serif;font-size:clamp(3.1rem,7.2vw,6.2rem);font-weight:800;line-height:.96;letter-spacing:.015em;color:#f4f8ff!important;text-shadow:0 0 30px rgba(92,174,255,.24);filter:none}
+    #page-0 #home-title span{display:block;color:#ffd77d;font-size:.72em;letter-spacing:.025em;margin-top:.1em;text-shadow:0 0 24px rgba(255,198,92,.2)}
+    #page-0 .galaxy-subtitle{display:inline-flex;align-items:center;justify-content:center;gap:.65rem;max-width:100%;margin:.65rem auto 0;padding:.7rem 1.1rem;border:1px solid rgba(150,195,255,.35);border-radius:999px;background:rgba(8,22,49,.68);color:#eaf3ff;font-size:clamp(.85rem,1.4vw,1.08rem);backdrop-filter:blur(10px)}
+    #page-0 .galaxy-subtitle span{color:#ffd77d;font-size:1.35em}
+    #page-0 .galaxy-description{max-width:700px;margin:1rem auto 0;color:#d3e1f5;font-size:clamp(.9rem,1.3vw,1.04rem);line-height:1.8;text-shadow:0 2px 8px #0008}
+    #page-0 .galaxy-start{display:inline-flex;align-items:center;justify-content:center;gap:.85rem;margin:1.25rem auto 0;padding:1rem 1.6rem;border:1px solid #fff0b1;border-radius:999px;background:linear-gradient(135deg,#ffe68c,#f5b83e)!important;color:#152440!important;font-size:1rem;font-weight:800;box-shadow:0 8px 28px rgba(255,190,60,.24),inset 0 1px 0 #fff9;transition:transform .22s,box-shadow .22s}
+    #page-0 .galaxy-start:hover{transform:translateY(-3px);box-shadow:0 12px 34px rgba(255,190,60,.34),inset 0 1px 0 #fff9}
+    #page-0 .galaxy-start span:first-child{font-size:1.15rem}
+    #page-0 .galaxy-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(.7rem,1.5vw,1.25rem);width:min(1280px,100%);margin:0 auto}
+    #page-0 .galaxy-card{min-width:0;min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:.55rem;padding:1.15rem 1rem 1rem;border:1px solid rgba(134,193,255,.43);border-radius:20px;background:linear-gradient(145deg,rgba(8,25,53,.86),rgba(12,24,49,.66));color:#f7faff;text-align:center;backdrop-filter:blur(12px);box-shadow:0 12px 30px rgba(0,0,0,.18);cursor:pointer;transition:transform .24s,border-color .24s,background .24s,box-shadow .24s}
+    #page-0 .galaxy-card:hover{transform:translateY(-6px);border-color:rgba(146,222,255,.9);background:linear-gradient(145deg,rgba(15,42,78,.91),rgba(20,31,64,.8));box-shadow:0 18px 36px rgba(0,0,0,.27),0 0 24px rgba(74,174,255,.1)}
+    #page-0 .galaxy-card-icon{width:54px;height:54px;display:grid;place-items:center;border-radius:50%;font-size:1.65rem;font-style:normal;margin-bottom:.2rem;background:rgba(51,164,255,.15);border:1px solid #4ebaff;color:#a9e4ff;box-shadow:0 0 22px rgba(63,176,255,.15)}
+    #page-0 .galaxy-card strong{font-size:1rem;line-height:1.3}
+    #page-0 .galaxy-card>span:not(.galaxy-card-icon){max-width:240px;color:#cbd8eb;font-size:.86rem;line-height:1.55}
+    #page-0 .galaxy-card i{margin-top:auto;padding-top:.2rem;font-style:normal;font-size:1.45rem;color:#75d9ff}
+    #page-0 .card-purple .galaxy-card-icon{color:#e1b7ff;border-color:#b58aff;background:#9c62ff22;box-shadow:0 0 22px #a66bff1c}
+    #page-0 .card-purple i{color:#d5a4ff}
+    #page-0 .card-gold .galaxy-card-icon{color:#ffe09a;border-color:#f4c66b;background:#f5b83e22;box-shadow:0 0 22px #f5b83e1c}
+    #page-0 .card-gold i{color:#ffda82}
+    #page-0 .card-teal .galaxy-card-icon{color:#8affeb;border-color:#4be0cb;background:#2bd9c322;box-shadow:0 0 22px #2bd9c31c}
+    #page-0 .card-teal i{color:#79f0df}
+    #page-0 .galaxy-bottom-note{display:flex;align-items:center;justify-content:center;gap:.8rem;flex-wrap:wrap;margin:.1rem auto 0;color:#b7cbe5;font-size:.7rem;font-weight:800;letter-spacing:.13em;text-align:center}
+    #page-0 .galaxy-bottom-note span{color:#ffd77d}
+    #page-0 .galaxy-bottom-note b{width:4px;height:4px;border-radius:50%;background:#79dfff;box-shadow:0 0 8px #79dfff}
+    @keyframes galaxy-drift{0%{transform:scale(1.04) translate3d(-.3%,.2%,0)}100%{transform:scale(1.09) translate3d(.3%,-.2%,0)}}
+    @keyframes galaxy-pulse{0%,100%{opacity:.7;box-shadow:0 0 7px #79edff}50%{opacity:1;box-shadow:0 0 16px #79edff}}
+    @media(max-width:850px){
+      #page-0{min-height:0;padding:1rem;border-radius:20px}
+      #page-0 .galaxy-cover-content{min-height:0;gap:1.5rem}
+      #page-0 .galaxy-copy{margin:1.1rem auto .2rem}
+      #page-0 #home-title{font-size:clamp(2.8rem,10vw,4.7rem)}
+      #page-0 .galaxy-cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+      #page-0 .galaxy-card{min-height:175px;padding:.95rem .7rem}
+      #page-0 .galaxy-bottom-note{font-size:.62rem;letter-spacing:.07em}
+    }
+    @media(max-width:480px){
+      #page-0 .galaxy-kicker{font-size:.61rem;letter-spacing:.08em}
+      #page-0 .galaxy-subtitle{border-radius:16px;line-height:1.4}
+      #page-0 .galaxy-cards{gap:.6rem}
+      #page-0 .galaxy-card{min-height:170px}
+      #page-0 .galaxy-card strong{font-size:.9rem}
+      #page-0 .galaxy-card>span:not(.galaxy-card-icon){font-size:.78rem}
+      #page-0 .galaxy-bottom-note{display:none}
+    }
+    @media(prefers-reduced-motion:reduce){#page-0:before,#page-0 .galaxy-status-dot{animation:none!important}#page-0 .galaxy-card,#page-0 .galaxy-start{transition:none}}
+
+
+    /* Efek 3D diterapkan pada gambar cover asli secara utuh, tanpa overlay atau garis tambahan */
+    @keyframes cover-image-3d{
+      0%{transform:perspective(850px) scale(1.04) rotateX(3.2deg) rotateY(-4.2deg) translate3d(-2.2%,.25%,0)}
+      50%{transform:perspective(850px) scale(1.12) rotateX(-2.8deg) rotateY(3.5deg) translate3d(1.8%,-1.1%,0)}
+      100%{transform:perspective(850px) scale(1.045) rotateX(2.8deg) rotateY(4.5deg) translate3d(2.2%,.8%,0)}
+    }
+    @media(prefers-reduced-motion:reduce){#page-0:before{animation:none!important;transform:scale(1.045)!important}}
+
+    #page-0{overflow:hidden;isolation:isolate}
+</style>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.577.0/dist/umd/lucide.min.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17" type="text/javascript"></script>
+ </head>
+ <body style="background: rgb(9, 29, 59);">
+  <div class="app-shell w-full" id="app">
+   <header style="background: rgb(9, 29, 59);">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">✦</span>GRAVITY FORCE LAB
+    </div>
+    <div class="header-actions">
+     <label for="header-language" class="sr-only">Bahasa / Language</label> <select id="header-language" aria-label="Bahasa / Language"><option value="id">ID</option><option value="en">EN</option></select> <button type="button" id="about-open" data-i18n="about">ⓘ Tentang Media</button> <button type="button" id="settings-open" data-i18n="settings">⚙ Pengaturan</button> <button type="button" id="account-open" data-i18n="account-open">👤 Akun</button> <button type="button" id="fullscreen" aria-label="Layar Penuh" title="Layar Penuh">⛶</button><span class="unsri-lockup"><img class="unsri-logo" src="logo-unsri.png" alt="Logo Universitas Sriwijaya" id="unsri-logo"><span class="unsri-name" id="unsri-name">Universitas Sriwijaya</span></span>
+    </div>
+   </header>
+   <div class="progress-track">
+    <div class="progress-fill" id="page-progress"></div>
+   </div>
+   <div class="progress-caption" id="page-count" aria-live="polite"></div>
+   <main id="main">
+    <section class="page active" id="page-0" aria-labelledby="home-title">
+  <div class="galaxy-cover-content">
+    <div class="galaxy-copy">
+      <span class="galaxy-kicker"><span class="galaxy-status-dot"></span> <span data-i18n="cover-kicker">LABORATORIUM VIRTUAL FISIKA</span></span>
+      <h1 id="home-title">GRAVITY <span>FORCE LAB</span></h1>
+      <div class="galaxy-subtitle"><span aria-hidden="true">✧</span> <span data-i18n="cover-subtitle">Laboratorium Virtual Hukum Gravitasi Universal Newton</span></div>
+      <p class="galaxy-description" data-i18n="cover-description">Jelajahi konsep gravitasi melalui simulasi interaktif, eksperimen virtual, dan aktivitas pembelajaran yang dirancang untuk meningkatkan pemahaman konsep secara mendalam dan menyenangkan.</p>
+      <button class="btn primary galaxy-start" type="button" id="start" data-i18n="start"><span aria-hidden="true">➤</span> Mulai Menjelajah <span aria-hidden="true">→</span></button>
+    </div>
+    <div class="galaxy-cards" aria-label="Fitur laboratorium virtual" data-i18n-aria="cover-features-aria">
+      <button class="galaxy-card card-blue" type="button" data-cover-page="2">
+        <span class="galaxy-card-icon" aria-hidden="true">▤</span>
+        <strong data-i18n="cover-card-learning">Materi Pembelajaran</strong>
+        <span data-i18n="cover-card-learning-desc">Pelajari konsep gravitasi secara runtut dan interaktif.</span><i aria-hidden="true">→</i>
+      </button>
+      <button class="galaxy-card card-purple" type="button" data-cover-page="4">
+        <span class="galaxy-card-icon" aria-hidden="true">⚗</span>
+        <strong data-i18n="cover-card-experiment">Eksperimen Virtual</strong>
+        <span data-i18n="cover-card-experiment-desc">Lakukan percobaan dengan simulasi yang realistis.</span><i aria-hidden="true">→</i>
+      </button>
+      <button class="galaxy-card card-gold" type="button" data-cover-page="7">
+        <span class="galaxy-card-icon" aria-hidden="true">▤</span>
+        <strong data-i18n="cover-card-worksheet">LKPD</strong>
+        <span data-i18n="cover-card-worksheet-desc">Ikuti langkah kerja dan analisis hasil percobaan.</span><i aria-hidden="true">→</i>
+      </button>
+      <button class="galaxy-card card-teal" type="button" data-cover-page="8">
+        <span class="galaxy-card-icon" aria-hidden="true">✓</span>
+        <strong data-i18n="cover-card-assessment">Evaluasi</strong>
+        <span data-i18n="cover-card-assessment-desc">Uji pemahaman dengan soal interaktif.</span><i aria-hidden="true">→</i>
+      </button>
+    </div>
+    <div class="galaxy-bottom-note"><span>✦</span> <span data-i18n="cover-bottom-one">SIMULASI INTERAKTIF</span><b></b><span data-i18n="cover-bottom-two">VISUALISASI GRAVITASI</span><b></b><span data-i18n="cover-bottom-three">BELAJAR MELALUI EKSPERIMEN</span></div>
+  </div>
+</section>
+    <section class="page" id="page-1">
+     <h1 class="page-heading" data-i18n="instructions">Petunjuk Penggunaan</h1>
+     <p class="lead" data-i18n="instructions-lead">Kenali kontrol sebelum memulai eksperimen.</p>
+     <div class="grid2">
+      <article class="panel">
+       <h2 data-i18n="experiment-controls">Kontrol Eksperimen</h2>
+       <div id="instruction-controls"></div>
+      </article>
+      <article class="panel">
+       <h2 data-i18n="support-features">Fitur Pendukung</h2>
+       <div id="instruction-support"></div>
+      </article>
+     </div>
+     <div class="goldbox mt-4"><b data-i18n="experiment-tips">💡 Tips untuk Bereksperimen</b>
+      <p data-i18n="tips-text">Jangan ragu untuk mencoba berbagai pengaturan dan amati bagaimana perubahan massa dan jarak memengaruhi gaya gravitasi. Lakukan eksperimen dengan teliti, catat hasilnya, dan nikmati proses menemukan pola yang terjadi!</p>
+     </div>
+    </section>
+    <section class="page" id="page-2">
+     <h1 class="page-heading" data-i18n="concept-title">Apersepsi dan Konsep Dasar Gaya Gravitasi</h1>
+     <p class="lead" data-i18n="concept-lead">Pernahkah kamu berpikir mengapa benda-benda dapat saling tarik-menarik?</p>
+     <div class="grid2">
+      <article class="panel">
+       <h2 data-i18n="gravity-around">Gravitasi di Sekitar Kita</h2>
+       <div class="mini gravity-demo" role="img" aria-label="Bulan kecil mengorbit Bumi dengan indikator gaya gravitasi menuju pusat Bumi">
+        <span class="gravity-apple" aria-hidden="true">🌙</span><span class="gravity-earth" aria-hidden="true"></span>
+       </div>
+       <p data-i18n="gravity-around-body">Gravitasi membuat benda-benda bermassa saling tarik-menarik. Gaya gravitasi berperan dalam berbagai fenomena, mulai dari benda yang jatuh ke tanah hingga pergerakan benda-benda langit.</p>
+       <h3 data-i18n="trigger">Menurutmu, faktor apa yang menentukan besar gaya gravitasi antara dua benda?</h3>
+       <p data-i18n="mass-question">Jika massa salah satu benda diperbesar sementara besaran lainnya tetap, bagaimana perubahan gaya gravitasinya?</p>
+       <p data-i18n="distance-question">Jika jarak antara pusat kedua benda diperbesar sementara massanya tetap, bagaimana perubahan gaya gravitasinya?</p>
+      </article>
+      <article class="panel">
+       <h2 data-i18n="basic-concept">Konsep Dasar Gaya Gravitasi</h2>
+       <div class="formula">
+        F = G × (m₁ × m₂) / r²
+       </div>
+       <p>F: <span data-i18n="force-unit">gaya gravitasi (N)</span> · G = 6,67430 × 10⁻¹¹ N·m²/kg²<br>
+         m₁, m₂: <span data-i18n="masses">massa kedua benda (kg)</span> · r: <span data-i18n="distance-unit">jarak antarpusat (m)</span><br>
+         ${tr('G adalah konstanta gravitasi universal, sedangkan g ≈ 9,8 m/s² adalah percepatan gravitasi dekat permukaan Bumi.','G is the universal gravitational constant, while g ≈ 9.8 m/s² is the gravitational acceleration near Earth’s surface.')}</p>
+       <div class="grid2">
+        <div class="mini"><b data-i18n="mass-effect">Pengaruh Massa</b>
+         <p data-i18n="mass-concept">Semakin besar massa, semakin besar gaya gravitasi jika besaran lain tetap.</p>
+        </div>
+        <div class="mini"><b data-i18n="distance-effect">Pengaruh Jarak</b>
+         <p data-i18n="distance-concept">Semakin besar jarak, semakin kecil gaya gravitasi jika massa tetap.</p>
+        </div>
+       </div>
+       <div class="goldbox mt-4"><b data-i18n="learning-goal">Target Belajar</b>
+        <p data-i18n="learning-goal-body">Selidiki hubungan massa dan jarak melalui eksperimen, pencatatan data, dan analisis grafik.</p>
+       </div>
+      </article>
+     </div>
+    </section>
+    <section class="page" id="page-3">
+     <h1 class="page-heading" data-i18n="exp1">Eksperimen 1</h1>
+     <p class="lead" data-i18n="exp1-sub">Pengaruh Massa terhadap Gaya Gravitasi</p>
+     <div id="experiment-1"></div>
+    </section>
+    <section class="page" id="page-4">
+     <h1 class="page-heading" data-i18n="lkpd1">LKPD Eksperimen 1</h1>
+     <p class="lead" data-i18n="lkpd1-sub">Analisis Hubungan Massa Benda 1 dan Gaya Gravitasi</p>
+     <div id="worksheet-1"></div>
+    </section>
+    <section class="page" id="page-5">
+     <h1 class="page-heading" data-i18n="exp2">Eksperimen 2</h1>
+     <p class="lead" data-i18n="exp2-sub">Pengaruh Jarak terhadap Gaya Gravitasi</p>
+     <div id="experiment-2"></div>
+    </section>
+    <section class="page" id="page-6">
+     <h1 class="page-heading" data-i18n="lkpd2">LKPD Eksperimen 2</h1>
+     <p class="lead" data-i18n="lkpd2-sub">Analisis Hubungan Jarak dan Gaya Gravitasi</p>
+     <div id="worksheet-2"></div>
+    </section>
+    <section class="page" id="page-7">
+     <h1 class="page-heading" data-i18n="synthesis">Menemukan Hubungan Gaya Gravitasi</h1>
+     <p class="lead" data-i18n="synthesis-sub">Membandingkan Hasil Eksperimen dan Menghubungkannya dengan Konsep.</p>
+     <div id="synthesis-content"></div>
+    </section>
+    <section class="page" id="page-8">
+     <h1 class="page-heading" data-i18n="evaluation">Evaluasi</h1>
+     <p class="lead" data-i18n="evaluation-sub">Uji Pemahaman tentang Gaya Gravitasi</p>
+     <div id="evaluation-content"></div>
+    </section>
+    <section class="page" id="page-9">
+     <h1 class="page-heading" data-i18n="conclusion">Kesimpulan</h1>
+     <p class="lead" data-i18n="conclusion-sub">Apa yang Telah Kamu Pelajari?</p>
+     <div class="grid2">
+      <article class="panel">
+       <h2 data-i18n="main-points">Poin Utama</h2>
+       <div class="mini">
+        <h3 data-i18n="mass-effect">Pengaruh Massa</h3>
+        <p data-i18n="mass-conclusion">Semakin besar massa salah satu benda, semakin besar gaya gravitasi jika besaran lainnya tetap.</p>
+       </div>
+       <div class="mini mt-3">
+        <h3 data-i18n="distance-effect">Pengaruh Jarak</h3>
+        <p data-i18n="distance-conclusion">Semakin besar jarak antarpusat, semakin kecil gaya gravitasi jika kedua massa tetap.</p>
+       </div>
+       <div class="mini mt-3">
+        <h3 data-i18n="newton-law">Hukum Gravitasi Universal Newton</h3>
+        <div class="formula">
+         F = G × (m₁ × m₂) / r²
+        </div>
+        <p>F (N), G = 6,67430 × 10⁻¹¹ N·m²/kg², m₁ dan m₂ (kg), r (m).</p>
+       </div>
+      </article>
+      <article class="panel">
+       <h2 data-i18n="everyday">Contoh dalam Kehidupan Sehari-hari</h2>
+       <div id="examples"></div>
+      </article>
+     </div>
+     <div class="goldbox mt-4">
+      <h2 data-i18n="core-conclusion">Inti Kesimpulan</h2>
+      <p data-i18n="core-body">Gaya gravitasi merupakan gaya tarik-menarik antara benda-benda yang memiliki massa. Besarnya dipengaruhi oleh massa kedua benda dan jarak antarpusatnya. Konsep ini membantu menjelaskan berbagai fenomena alam, mulai dari jatuhnya benda ke Bumi hingga gerak satelit dan planet.</p>
+     </div>
+    </section>
+    <section class="page" id="page-10">
+     <h1 class="page-heading" data-i18n="closing">Penutup</h1>
+     <p class="lead" data-i18n="thanks">Terima Kasih Telah Menyelesaikan Pembelajaran!</p>
+     <div class="grid2">
+      <article class="panel">
+       <div class="text-6xl mb-4" aria-hidden="true">
+        🧑‍🚀
+       </div>
+       <h2 data-i18n="congrats">Selamat! Kamu Telah Menyelesaikan Gravity Force Lab!</h2>
+       <p data-i18n="appreciation">Terima kasih sudah berpartisipasi. Semoga pengalaman ini menambah pemahamanmu dan memotivasimu untuk terus belajar sains!</p>
+       <div class="goldbox" data-i18n="quote">
+        Alam semesta bekerja dengan aturan, dan dengan sains kita dapat memahaminya.
+       </div>
+      </article>
+      <div class="stack">
+       <article class="panel">
+        <h2 data-i18n="activity-summary">Ringkasan Aktivitas</h2>
+        <div id="activity-list"></div>
+       </article>
+       <article class="panel">
+        <h2 data-i18n="achievements">Apa yang Telah Kamu Pelajari?</h2>
+        <p data-i18n="achievements-body">Pengaruh massa dan jarak, analisis data, Hukum Newton, serta penerapan gravitasi dalam kehidupan sehari-hari.</p>
+        <h3 data-i18n="benefits">Manfaat yang Kamu Peroleh</h3>
+        <p data-i18n="benefits-body">Pemahaman konsep, kemampuan analisis, dan kesadaran akan penerapan fisika.</p>
+        <h3 data-i18n="next-steps">Langkah Selanjutnya</h3>
+        <p data-i18n="next-body">Baca sumber lain, temukan fenomena gravitasi, dan tantang dirimu dengan eksperimen baru.</p>
+       </article>
+      </div>
+     </div>
+     <div class="row-actions mt-4"><button class="btn blue" id="go-home" type="button" data-i18n="back-home">Kembali ke Beranda</button><button class="btn primary" id="finish" type="button" data-i18n="finish">Selesai</button>
+     </div>
+    </section>
+    <div class="bottom-nav"><button type="button" class="btn canva-button" id="prev" data-i18n="back" style="background: rgb(255, 255, 255); color: rgb(16, 40, 71); font-weight: 700;">← Kembali</button><button type="button" class="btn primary canva-button" id="next" data-i18n="next" style="background: rgb(255, 206, 82); color: rgb(23, 38, 63); font-weight: 700;">Lanjut →</button>
+    </div>
+   </main>
+  </div>
+  <div class="modal-backdrop" id="about-modal">
+   <aside class="modal about-modal" role="dialog" aria-modal="true" aria-labelledby="about-title">
+    <div class="modal-top">
+     <h2 id="about-title" data-i18n="about">Tentang Media</h2><button type="button" class="icon-button" data-close="about-modal" aria-label="Tutup Tentang Media">✕</button>
+    </div>
+    <h3>✦ Gravity Force Lab</h3>
+    <p data-i18n="about-sub">Laboratorium Virtual Gaya Gravitasi · Eksplorasi Hukum Newton pada Gravitasi Universal</p>
+    <h3 data-i18n="description">Deskripsi Media</h3>
+    <p data-i18n="about-body">Media pembelajaran interaktif untuk membantu siswa SMA mengeksplorasi hubungan massa, jarak, dan gaya gravitasi melalui eksperimen virtual.</p>
+    <h3 data-i18n="objectives">Tujuan Pembelajaran</h3>
+    <p data-i18n="objectives-body">Selidiki pengaruh massa dan jarak, catat dan analisis data, lalu hubungkan temuan dengan Hukum Gravitasi Universal Newton.</p>
+    <h3 data-i18n="quick-guide">Petunjuk Singkat</h3>
+    <p data-i18n="quick-body">Mulai eksperimen, ikuti petunjuk tiap halaman, ubah variabel, dan amati hasilnya.</p>
+   </aside>
+  </div>
+  <div class="modal-backdrop" id="settings-modal">
+   <aside class="modal" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-top">
+     <h2 id="settings-title" data-i18n="settings">Pengaturan</h2><button type="button" class="icon-button" data-close="settings-modal" aria-label="Tutup Pengaturan">✕</button>
+    </div>
+    <div class="settings-layout">
+     <div class="tabs" role="tablist"><button class="btn" type="button" data-tab="general" aria-selected="true" data-i18n="general">Umum</button><button class="btn" type="button" data-tab="audio" aria-selected="false">Audio</button><button class="btn" type="button" data-tab="display" aria-selected="false" data-i18n="display">Tampilan</button>
+     </div>
+     <div>
+      <div class="settings-tab active" id="tab-general">
+       <h3 data-i18n="general-settings">Pengaturan Umum</h3><label class="field" for="setting-language" data-i18n="language">Bahasa Antarmuka</label><select id="setting-language"><option value="id">Bahasa Indonesia (ID)</option><option value="en">English (EN)</option></select><label class="field" for="user-name" data-i18n="username">Nama Pengguna</label><input id="user-name" type="text" maxlength="80" placeholder="Masukkan nama lengkap">
+       <p class="small-note" data-i18n="name-note">Nama digunakan untuk mengidentifikasi hasil eksperimen.</p>
+       <div class="row-actions"><button class="btn blue" type="button" id="save-name" data-i18n="save-name">Simpan Nama</button><button class="btn" type="button" id="edit-name" data-i18n="edit-name">Ubah Nama</button>
+       </div>
+      </div>
+      <div class="settings-tab" id="tab-audio">
+       <h3 data-i18n="audio-settings">Pengaturan Audio</h3>
+       <div id="audio-controls"></div><button class="btn danger" type="button" id="mute-all" data-i18n="mute-all">Matikan Semua Audio</button>
+       <p class="small-note" data-i18n="audio-unavailable">Berkas audio belum tersedia.</p>
+      </div>
+      <div class="settings-tab" id="tab-display">
+       <h3 data-i18n="display-settings">Pengaturan Tampilan</h3>
+       <p data-i18n="size">Ukuran Tampilan</p>
+       <div class="segmented" id="size-choices"><button type="button" class="btn" data-size=".8" data-i18n="small">Kecil (80%)</button><button type="button" class="btn" data-size="1" data-i18n="normal">Normal (100%)</button><button type="button" class="btn" data-size="1.2" data-i18n="large">Besar (120%)</button>
+       </div>
+       <p data-i18n="theme">Tema Warna</p>
+       <div class="segmented" id="theme-choices"><button type="button" class="btn" data-theme="light" data-i18n="light">☀ Terang</button><button type="button" class="btn" data-theme="dark" data-i18n="dark">☾ Gelap</button>
+       </div><label class="setting-row"><span data-i18n="animations">Animasi Antarmuka</span><input type="checkbox" id="animations" checked=""></label>
+      </div>
+     </div>
+    </div>
+    <div class="row-actions mt-5"><button class="btn" type="button" id="reset-settings" data-i18n="restore">Kembalikan ke Pengaturan Awal</button><button class="btn blue" type="button" id="save-settings" data-i18n="save-settings">Simpan Pengaturan</button>
+    </div>
+   </aside>
+  </div>
+  <div class="modal-backdrop" id="confirm-modal">
+   <div class="modal" style="max-width:430px" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <h2 id="confirm-title" data-i18n="confirm-title">Konfirmasi tindakan</h2>
+    <p id="confirm-message"></p>
+    <div class="row-actions"><button type="button" class="btn" id="confirm-cancel" data-i18n="cancel">Batal</button><button type="button" class="btn blue" id="confirm-yes" data-i18n="confirm">Konfirmasi</button>
+    </div>
+   </div>
+  </div>
+
+  <div class="modal-backdrop" id="account-modal">
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
+      <div class="modal-top"><h2 id="account-title" data-i18n="account-title">Akun Guru dan Siswa</h2><button type="button" class="icon-button" data-close="account-modal" data-i18n-aria="account-close" aria-label="Tutup akun">✕</button></div>
+      <div id="account-current" class="account-note mb-4" data-i18n="account-current">Belum masuk. Mode belajar tetap dapat digunakan.</div>
+      <div class="account-grid">
+        <div class="panel"><h3 data-i18n="account-login-heading">Masuk ke akun</h3>
+          <form id="account-form" class="account-form">
+            <label class="field" for="account-role" data-i18n="account-role-label">Jenis akun</label>
+            <select id="account-role"><option value="student" data-i18n="account-student">Siswa</option><option value="teacher" data-i18n="account-teacher">Guru</option></select>
+            <label class="field" for="account-username" data-i18n="account-username-label">Nama pengguna</label><input id="account-username" autocomplete="username" required maxlength="30" placeholder="Masukkan nama pengguna" data-i18n-placeholder="account-username-placeholder">
+            <label class="field" for="account-password" data-i18n="account-password-label">Kata sandi</label><input id="account-password" type="password" autocomplete="current-password" required minlength="8" placeholder="Masukkan kata sandi" data-i18n-placeholder="account-password-placeholder">
+            <button class="btn primary" type="submit" data-i18n="account-login">Masuk</button><button class="btn" id="account-logout" type="button" data-i18n="account-logout">Keluar dari akun</button>
+            <button class="btn" id="account-show-register" type="button" data-i18n="account-show-register">Daftar sebagai siswa</button>
+          </form>
+          <form id="account-register-form" class="account-form" hidden style="margin-top:1rem">
+            <h3 data-i18n="register-title">Registrasi siswa</h3>
+            <label class="field" for="register-fullname" data-i18n="register-fullname-label">Nama lengkap</label><input id="register-fullname" required maxlength="100" autocomplete="name" placeholder="Nama lengkap siswa" data-i18n-placeholder="register-fullname-placeholder">
+            <label class="field" for="register-username" data-i18n="register-username-label">Nama pengguna</label><input id="register-username" required minlength="3" maxlength="30" pattern="[A-Za-z0-9_.-]+" autocomplete="username" placeholder="Contoh: kayla_01" data-i18n-placeholder="register-username-placeholder">
+            <label class="field" for="register-password" data-i18n="register-password-label">Kata sandi (minimal 8 karakter)</label><input id="register-password" type="password" required minlength="8" autocomplete="new-password" placeholder="Buat kata sandi" data-i18n-placeholder="register-password-placeholder">
+            <label class="field" for="register-class-code" data-i18n="register-class-label">Kode kelas dari guru</label><input id="register-class-code" required maxlength="32" autocomplete="off" placeholder="Masukkan kode kelas" data-i18n-placeholder="register-class-placeholder">
+            <button class="btn primary" type="submit" data-i18n="register-submit">Buat akun siswa</button><button class="btn" id="account-back-login" type="button" data-i18n="register-back-login">Kembali ke login</button>
+          </form>
+        </div>
+        <div class="account-note"><strong data-i18n="account-system-title">Sistem akun Gravity Force Lab</strong>
+          <p data-i18n="account-system-desc">Gunakan nama pengguna dan kata sandi pribadi. Siswa memerlukan kode kelas dari guru untuk mendaftar.</p>
+          <p id="account-mode-note" data-i18n="account-mode-note">Login daring akan aktif setelah konfigurasi backend Supabase selesai dan fungsi backend dipublikasikan. Jangan bagikan kunci rahasia Supabase kepada siapa pun.</p>
+        </div>
+      </div>
+      <div id="teacher-dashboard" class="mt-4" hidden><div class="modal-top"><h3 data-i18n="account-results-title">Hasil Pengumpulan Siswa</h3><button class="btn" id="teacher-export" type="button" data-i18n="account-export">Unduh Rekap CSV</button></div>
+        <p class="small-note" data-i18n="account-results-note">Daftar ini berisi pengumpulan yang tersimpan pada browser/perangkat ini.</p><div id="teacher-submissions" class="teacher-table"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <section class="audio-dock" aria-label="Kontrol narasi halaman">
+   <div class="audio-dock-top"><strong id="narration-status" aria-live="polite" data-i18n="narration-ready">Narasi siap</strong><span id="narration-page" aria-live="polite"></span>
+   </div>
+   <div class="row-actions"><button class="btn blue" type="button" id="narration-play" aria-label="Putar atau lanjutkan narasi" data-i18n="narration-play">▶ Putar</button><button class="btn" type="button" id="narration-stop" aria-label="Hentikan narasi" data-i18n="narration-stop">■ Hentikan</button><button class="btn" type="button" id="narration-text" aria-expanded="false" aria-controls="narration-script" data-i18n="narration-show-text">Lihat Teks Narasi</button>
+   </div>
+   <p id="narration-script" class="narration-script" hidden=""></p>
+  </section>
+  <script src="backend-config.js"></script>
+  <script>
+const G=6.67430e-11;
+const defaults=()=>({lang:'id',name:'',music:true,musicVolume:100,narration:true,narrationVolume:100,autoMusic:false,autoNarration:true,size:1,theme:'light',animation:true});
+const state={page:0,prefs:defaults(),sim:[{m1:100,m2:100,r:10,shape:'ball'},{m1:100,m2:100,r:10,shape:'ball'}],rows:[[],[]],pred:['',''],answers:{},submitted:{},visited:new Set([0]),seconds:1800,running:false,timer:null};
+const narrationScriptsID=[
+'Selamat datang di Gravity Force Lab, Laboratorium Virtual Gaya Gravitasi. Melalui laboratorium ini, kamu akan mempelajari pengaruh massa dan jarak terhadap besar gaya gravitasi. Kamu dapat mengubah nilai variabel, mengamati hasil perhitungan, mencatat data, dan menemukan pola berdasarkan Hukum Gravitasi Universal Newton. Pilih Mulai Eksperimen untuk memulai.',
+'Selamat datang di halaman Petunjuk Penggunaan. Sebelum memulai percobaan, kenali terlebih dahulu kontrol yang tersedia. Massa benda pertama dan benda kedua memengaruhi besar gaya gravitasi. Jarak antarpusat adalah jarak antara pusat kedua benda. Panah menunjukkan arah gaya tarik gravitasi, sedangkan besar gayanya dinyatakan dalam satuan newton. Kamu juga dapat mencatat data, melihat grafik, mengatur ulang percobaan, dan menyesuaikan ukuran tampilan. Baca petunjuknya, lalu pilih Lanjut jika sudah siap.',
+'Mengapa buah jatuh ke tanah? Mengapa planet dan satelit dapat bergerak pada orbitnya? Salah satu penyebabnya adalah gravitasi, yaitu gaya tarik-menarik antara benda-benda yang memiliki massa. Menurut Hukum Gravitasi Universal Newton, besar gaya gravitasi diperoleh dengan mengalikan konstanta gravitasi dengan massa benda pertama dan massa benda kedua, lalu membaginya dengan kuadrat jarak antarpusat kedua benda. Artinya, gaya gravitasi semakin besar jika massanya bertambah, dan semakin kecil jika jaraknya bertambah. Buatlah prediksi sebelum menguji hubungan tersebut.',
+'Pada Eksperimen Pertama, kita akan menyelidiki pengaruh massa terhadap gaya gravitasi. Pertahankan massa benda kedua dan jarak antarpusat agar tetap. Kemudian, ubah massa benda pertama secara bertahap menggunakan penggeser atau kolom nilai. Amati perubahan pada tampilan benda dan besar gaya gravitasi. Tentukan prediksi awal, lalu pilih Catat Data untuk menyimpan hasil pengamatan. Jika besaran lainnya tetap, bertambahnya massa benda pertama akan menyebabkan gaya gravitasi bertambah.',
+'Sekarang, analisis hasil Eksperimen Pertama. Perhatikan tabel dan grafik yang menunjukkan hubungan antara massa benda pertama dan gaya gravitasi. Jawab pertanyaan analisis berdasarkan pola data yang kamu peroleh. Bandingkan hasil pengamatan dengan prediksi awal, lalu tuliskan kesimpulan dan jelaskan hubungannya dengan Hukum Gravitasi Universal Newton. Simpan jawaban sebagai draf, kemudian kumpulkan lembar kerja jika sudah selesai.',
+'Pada Eksperimen Kedua, kita akan menyelidiki pengaruh jarak antarpusat terhadap gaya gravitasi. Pertahankan massa kedua benda agar tetap. Kemudian, ubah jarak antarpusat secara bertahap. Amati posisi benda, nilai jarak, dan besar gaya gravitasi. Catat beberapa hasil pengamatan dengan jarak yang berbeda. Menurut persamaan Newton, semakin besar jarak antarpusat, semakin kecil gaya gravitasi. Hal ini terjadi karena gaya gravitasi berbanding terbalik dengan kuadrat jarak.',
+'Analisis hasil Eksperimen Kedua menggunakan tabel dan grafik yang membandingkan jarak antarpusat dengan gaya gravitasi. Jawab pertanyaan tentang perubahan gaya ketika jarak diperbesar. Bandingkan hasil pengamatan dengan prediksi awal, lalu tuliskan kesimpulan. Hubungkan pola data dengan hubungan kuadrat jarak dalam persamaan Newton. Simpan jawabanmu. Jika diperlukan, unduh data atau grafik, kemudian kumpulkan lembar kerja.',
+'Pada halaman ini, bandingkan hasil kedua eksperimen. Eksperimen Pertama menunjukkan bahwa gaya gravitasi bertambah ketika massa bertambah. Eksperimen Kedua menunjukkan bahwa gaya gravitasi berkurang ketika jarak antarpusat bertambah. Kedua hubungan ini dijelaskan oleh Hukum Gravitasi Universal Newton. Lengkapi pernyataan konsep, jawab pertanyaan refleksi, dan berikan contoh pengaruh gravitasi dalam kehidupan sehari-hari.',
+'Sekarang, uji pemahamanmu tentang gaya gravitasi. Kerjakan tiga soal pilihan ganda, tiga soal jawaban singkat, dan dua pertanyaan refleksi. Perhatikan waktu pengerjaan dan indikator kemajuan. Pilih jawaban yang paling tepat, lalu jelaskan pemahamanmu dengan kalimat sendiri. Kamu dapat menyimpan jawaban sebagai draf. Setelah selesai, periksa kembali seluruh jawaban sebelum memilih Kumpulkan Evaluasi.',
+'Selamat, kamu telah menyelesaikan rangkaian eksperimen dan analisis. Ingat, besar gaya gravitasi sebanding dengan hasil kali massa kedua benda dan berbanding terbalik dengan kuadrat jarak antarpusatnya. Semakin besar massa, semakin besar gaya gravitasi. Sebaliknya, semakin jauh jarak kedua benda, semakin kecil gaya gravitasinya. Prinsip ini membantu menjelaskan benda yang jatuh, orbit satelit, pasang surut air laut, dan gerak planet.',
+'Selamat telah menyelesaikan Gravity Force Lab. Kamu telah mempelajari pengaruh massa dan jarak terhadap gaya gravitasi, melakukan percobaan, mencatat dan menganalisis data, serta menghubungkan hasilnya dengan Hukum Gravitasi Universal Newton. Teruslah mengamati gejala fisika di sekitarmu dan mencari jawaban atas pertanyaan baru. Sains membantu kita memahami berbagai gejala di alam semesta. Terima kasih telah belajar bersama Gravity Force Lab.'
+];
+const narrationScriptsEN=['Welcome to Gravity Force Lab, the Virtual Gravity Force Laboratory. Here, you will explore how mass and distance affect gravitational force. You can change variables, observe calculated results, record data, and identify patterns based on Newton’s Law of Universal Gravitation. Select Start Experiment to begin your science adventure.',
+'Welcome to the User Guide. Before experimenting, become familiar with the available controls. The masses of object one and object two determine the gravitational force. The center-to-center distance is the distance between the centers of the two objects. Arrows show the direction of attraction, while the force value is displayed in newtons. You can also record data, view graphs, reset the experiment, and adjust the display size. Read each instruction, then select Next when you are ready.',
+'Have you ever wondered why fruit falls to the ground or why celestial objects attract one another? Gravity is the attractive force between objects that have mass. According to Newton’s Law of Universal Gravitation, the force is F equals G times m one times m two divided by r squared. This means gravitational force increases when mass increases and decreases when the center-to-center distance increases. Make a prediction before testing this relationship in the experiment.',
+'In Experiment One, we investigate how mass affects gravitational force. Keep the mass of object two and the center-to-center distance constant. Then gradually change the mass of object one using the slider or value field. Observe the objects and the gravitational force value as they change in real time. Make an initial prediction, then select Record Data to save several observations. Notice that when the mass of object one increases, gravitational force also increases if the other quantities remain constant.',
+'Now analyze the results of Experiment One. Examine the table and graph showing the relationship between the mass of object one and gravitational force. Answer the analysis questions based on the data pattern you observed. Compare the results with your initial prediction, complete your conclusion, and explain how it relates to Newton’s Law of Universal Gravitation. Save your answers as a draft, then submit the worksheet when finished.',
+'In Experiment Two, we investigate how the center-to-center distance affects gravitational force. Keep the masses of object one and object two constant. Then gradually change the center-to-center distance. Observe the positions of both objects, the distance value, and the gravitational force. Record several sufficiently different distances. According to Newton’s equation, as the distance increases, gravitational force decreases because it is inversely proportional to the square of the distance.',
+'Analyze the results of Experiment Two using the table and graph of center-to-center distance versus gravitational force. Answer the questions about how force changes as distance increases. Compare your observations with your initial prediction, complete your conclusion, and relate the data pattern to the squared-distance term in Newton’s equation. Save your answers, download the data or graph if needed, then submit the worksheet.',
+'On this page, compare the patterns from the two experiments. Experiment One shows that gravitational force increases as mass increases, while Experiment Two shows that gravitational force decreases as the center-to-center distance increases. Both patterns are described by F equals G times m one times m two divided by r squared. Complete the concept statements, answer the reflection questions, and give an example of gravity in everyday life.',
+'Now test your understanding of gravitational force. Complete three multiple-choice questions, three short-answer questions, and two reflection questions. Pay attention to the time and progress indicators. Choose the best answer and explain your understanding in your own words. You can save your answers as a draft. When you finish, review your answers before selecting Submit Assessment.',
+'Congratulations! You have completed the experiments and analysis. Remember, gravitational force is directly proportional to the product of the two masses and inversely proportional to the square of the center-to-center distance. Greater mass means greater gravitational force. Greater distance means weaker gravitational force. These principles help explain falling fruit, satellite orbits, ocean tides, and planetary motion.',
+'Congratulations on completing Gravity Force Lab. You have learned how mass and distance affect gravitational force, carried out experiments, recorded and analyzed data, and connected your results to Newton’s Law of Universal Gravitation. Keep observing physical phenomena around you and exploring new questions. The universe follows rules, and science helps us understand them. Thank you for learning with Gravity Force Lab.'];
+const narrationScripts=narrationScriptsID;
+const audioManager={active:false,started:false,voice:null,available:'speechSynthesis' in window,stop(){if(this.available)speechSynthesis.cancel();this.active=false;document.getElementById('narration-status').textContent=this.available?'Narasi dihentikan':'Narasi suara belum tersedia di browser ini'},speak(page=state.page,force=false){const text=this.getScript(page);document.getElementById('narration-script').textContent=text;document.getElementById('narration-page').textContent=`Halaman ${page+1} dari 11`;if(!this.available){this.stop();return}if(!force&&(!this.started||!state.prefs.narration||!state.prefs.autoNarration))return;this.stop();const u=new SpeechSynthesisUtterance(text);u.lang=state.prefs.lang==='en'?'en-US':'id-ID';u.rate=.90;u.pitch=1.0;u.volume=Math.max(0,Math.min(1,state.prefs.narrationVolume/100));const chooseVoice=()=>{const voices=speechSynthesis.getVoices();const prefix=state.prefs.lang==='en'?'en':'id';return voices.find(v=>v.lang.toLowerCase()=== (prefix==='en'?'en-us':'id-id'))||voices.find(v=>v.lang.toLowerCase().startsWith(prefix+'-'))||voices.find(v=>v.lang.toLowerCase()===prefix)||null};this.voice=chooseVoice();if(this.voice)u.voice=this.voice;u.onstart=()=>{this.active=true;document.getElementById('narration-status').textContent='Narasi sedang dibacakan'};u.onend=()=>{this.active=false;document.getElementById('narration-status').textContent='Narasi selesai'};u.onerror=()=>{this.active=false;document.getElementById('narration-status').textContent='Narasi suara gagal diputar; baca teks narasi'};setTimeout(()=>{if(!this.voice){this.voice=chooseVoice();if(this.voice)u.voice=this.voice}speechSynthesis.speak(u)},120)},resume(){if(this.available&&speechSynthesis.paused){speechSynthesis.resume();document.getElementById('narration-status').textContent='Narasi sedang dibacakan'}else this.speak(state.page,true)}};
+const en={"narration-ready":"Narration ready","narration-play":"▶ Play","narration-stop":"■ Stop","narration-show-text":"View narration text","cover-kicker":"VIRTUAL PHYSICS LABORATORY",
+"cover-subtitle":"Newton’s Law of Universal Gravitation Virtual Laboratory",
+"cover-description":"Explore gravity through interactive simulations, virtual experiments, and learning activities designed to build a deeper and more enjoyable understanding of the concept.",
+"cover-features-aria":"Virtual laboratory features",
+"cover-card-learning":"Learning Materials",
+"cover-card-learning-desc":"Learn gravity concepts step by step through interactive activities.",
+"cover-card-experiment":"Virtual Experiments",
+"cover-card-experiment-desc":"Conduct experiments using realistic simulations.",
+"cover-card-worksheet":"Worksheets",
+"cover-card-worksheet-desc":"Follow the procedure and analyze your experimental results.",
+"cover-card-assessment":"Assessment",
+"cover-card-assessment-desc":"Test your understanding with interactive questions.",
+"cover-bottom-one":"INTERACTIVE SIMULATION", "cover-bottom-two":"GRAVITY VISUALIZATION", "cover-bottom-three":"LEARN THROUGH EXPERIMENTS","account-open":"👤 Account","account-title":"Teacher and Student Accounts","account-close":"Close account","account-login-heading":"Sign in to your account","account-role-label":"Account type","account-student":"Student","account-teacher":"Teacher","account-username-label":"Username","account-username-placeholder":"Enter username","account-password-label":"Password","account-password-placeholder":"Enter password",
+"account-current":"Not signed in. Learning mode is still available.",
+"account-show-register":"Register as a student",
+"register-title":"Student Registration",
+"register-fullname-label":"Full name",
+"register-fullname-placeholder":"Student's full name",
+"register-username-label":"Username",
+"register-username-placeholder":"Example: kayla_01",
+"register-password-label":"Password (at least 8 characters)",
+"register-password-placeholder":"Create a password",
+"register-class-label":"Class code from teacher",
+"register-class-placeholder":"Enter class code",
+"register-submit":"Create student account",
+"register-back-login":"Back to sign in",
+"account-system-title":"Gravity Force Lab Account System",
+"account-system-desc":"Use your personal username and password. Students need a class code provided by their teacher to register.",
+"account-mode-note":"Online sign-in will be available after Supabase backend configuration is completed and the backend functions are deployed. Never share your Supabase secret key.","account-login":"Sign in","account-logout":"Sign out","account-demo-title":"Demo accounts for testing","account-demo-explanation":"Demo mode stores data in the same browser/device. To send student results from different devices to a teacher account online, the website must be connected to a backend with authentication and a database.","account-demo-warning":"These accounts are for testing only and are not secure for public use.","account-results-title":"Student Submissions","account-export":"Download CSV Summary","account-results-note":"This list contains submissions stored in this browser/device.",about:"ⓘ About",settings:"⚙ Settings",virtual:"Virtual Laboratory",gravity:"Gravity","hero-sub":"Explore Newton’s Law of Universal Gravitation","hero-desc":"Why do two objects attract each other? Explore how mass and distance affect gravity in this virtual experiment!",start:"▶ Start Exploring",visual:"Visualization",auditory:"Audio",interactive:"Interactive",instructions:"How to Use","instructions-lead":"Learn the controls before you start.","experiment-controls":"Experiment Controls","support-features":"Supporting Features","experiment-tips":"💡 Experiment Tips","tips-text":"Try different settings and observe how mass and distance affect gravitational force. Record your results carefully and enjoy finding the pattern!","concept-title":"Introduction and Core Concepts","concept-lead":"Have you wondered why objects attract one another?","gravity-around":"Gravity Around Us","gravity-around-body":"Objects with mass attract one another. Gravity explains falling objects and the motion of celestial bodies.",trigger:"What determines the force of gravity between two objects?","mass-question":"What happens when one mass increases while other quantities stay fixed?","distance-question":"What happens when the distance between centers increases while masses stay fixed?","basic-concept":"Core Concept of Gravity","force-unit":"gravitational force (N)",masses:"masses of the objects (kg)","distance-unit":"center-to-center distance (m)","mass-effect":"Effect of Mass","distance-effect":"Effect of Distance","mass-concept":"Greater mass means greater force when other quantities are fixed.","distance-concept":"Greater distance means smaller force when masses are fixed.","learning-goal":"Learning Goal","learning-goal-body":"Investigate mass and distance using experiments, data tables and graphs.",exp1:"Experiment 1","exp1-sub":"How Mass Affects Gravity",exp2:"Experiment 2","exp2-sub":"How Distance Affects Gravity",lkpd1:"Worksheet: Experiment 1","lkpd1-sub":"Analyze Mass and Gravitational Force",lkpd2:"Worksheet: Experiment 2","lkpd2-sub":"Analyze Distance and Gravitational Force",synthesis:"Discovering the Gravity Relationship","synthesis-sub":"Compare your experiments with Newton’s law.",evaluation:"Assessment","evaluation-sub":"Test Your Understanding of Gravity",conclusion:"Conclusion","conclusion-sub":"What Have You Learned?","main-points":"Key Ideas","mass-conclusion":"Increasing one mass increases force when other quantities remain fixed.","distance-conclusion":"Increasing center-to-center distance decreases force when masses remain fixed.","newton-law":"Newton’s Law of Universal Gravitation",everyday:"Everyday Examples","core-conclusion":"Key Takeaway","core-body":"Gravity is an attraction between objects with mass. Its strength depends on both masses and the distance between their centers. This explains falling objects and the motion of satellites and planets.",closing:"Closing",thanks:"Thank You for Completing the Lesson!","congrats":"Congratulations on Completing Gravity Force Lab!","appreciation":"Thank you for taking part. Keep exploring science!","quote":"The universe follows rules, and science helps us understand them.","activity-summary":"Activity Summary",achievements:"What You Learned","achievements-body":"Mass, distance, data analysis, Newton’s law and gravity in everyday life.",benefits:"Your Benefits","benefits-body":"Stronger conceptual understanding, data analysis and real-world connections.","next-steps":"Next Steps","next-body":"Read further, find more gravity examples and try a new experiment.","back-home":"Back to Home",finish:"Finish",back:"← Back",next:"Next →","about-sub":"Virtual Gravity Laboratory · Explore Newton’s Law","description":"About This Resource","about-body":"An interactive laboratory for high-school students exploring mass, distance and gravitational force.",objectives:"Learning Objectives","objectives-body":"Investigate mass and distance, record and analyze data, and connect results to Newton’s law.","quick-guide":"Quick Guide","quick-body":"Start, follow each page’s instructions, change variables and observe the results.",general:"General",display:"Display","general-settings":"General Settings",language:"Interface Language",username:"Your Name","name-note":"Your name identifies your experiment notes.","save-name":"Save Name","edit-name":"Edit Name","audio-settings":"Audio Settings","mute-all":"Mute All Audio","audio-unavailable":"Audio files are not available.","display-settings":"Display Settings",size:"Interface Size",small:"Small (80%)",normal:"Normal (100%)",large:"Large (120%)",theme:"Color Theme",light:"☀ Light",dark:"☾ Dark",animations:"Interface Animations",restore:"Restore Default Settings","save-settings":"Save Settings","confirm-title":"Confirm action",cancel:"Cancel",confirm:"Confirm"};
+function tr(id,enText){return state.prefs.lang==='en'?enText:id}
+function lang(){document.documentElement.lang=state.prefs.lang;document.querySelectorAll('[data-i18n]').forEach(e=>{if(!e.dataset.idText)e.dataset.idText=e.textContent;e.textContent=state.prefs.lang==='en'?(en[e.dataset.i18n]||e.dataset.idText):e.dataset.idText});document.getElementById('narration-play').setAttribute('aria-label',state.prefs.lang==='en'?'Play or resume narration':'Putar atau lanjutkan narasi');document.getElementById('narration-stop').setAttribute('aria-label',state.prefs.lang==='en'?'Stop narration':'Hentikan narasi');document.querySelectorAll('[data-i18n-placeholder]').forEach(e=>{const key=e.dataset.i18nPlaceholder;if(!e.dataset.idPlaceholder)e.dataset.idPlaceholder=e.placeholder;e.placeholder=state.prefs.lang==='en'?(en[key]||e.dataset.idPlaceholder):e.dataset.idPlaceholder});document.querySelectorAll('[data-i18n-aria]').forEach(e=>{const key=e.dataset.i18nAria;if(!e.dataset.idAria)e.dataset.idAria=e.getAttribute('aria-label')||'';e.setAttribute('aria-label',state.prefs.lang==='en'?(en[key]||e.dataset.idAria):e.dataset.idAria)});const uni=document.getElementById('unsri-name');if(uni)uni.textContent=tr('Universitas Sriwijaya','Sriwijaya University');const logo=document.getElementById('unsri-logo');if(logo)logo.alt=tr('Logo Universitas Sriwijaya','Sriwijaya University logo');document.getElementById('header-language').value=state.prefs.lang;document.getElementById('setting-language').value=state.prefs.lang;document.getElementById('user-name').placeholder=tr('Masukkan nama lengkap','Enter your full name');renderDynamic();showPage(state.page,false,false);if(typeof window.refreshAccountLanguage==='function')window.refreshAccountLanguage();if(window.audioManager){if(window.audioManager.available)speechSynthesis.cancel();window.audioManager.active=false;window.audioManager.updateScript()}}
+function notify(text){const e=document.getElementById('toast');e.textContent=text;e.classList.add('show');clearTimeout(notify.t);notify.t=setTimeout(()=>e.classList.remove('show'),3500)}
+let lastFocus=null,pendingConfirm=null;
+function openModal(id){lastFocus=document.activeElement;document.getElementById(id).classList.add('open');document.querySelector('#'+id+' button')?.focus()}
+function closeModal(id){document.getElementById(id).classList.remove('open');lastFocus?.focus()}
+function ask(message,callback){document.getElementById('confirm-message').textContent=message;pendingConfirm=callback;openModal('confirm-modal')}
+document.getElementById('confirm-cancel').onclick=()=>closeModal('confirm-modal');
+document.getElementById('confirm-yes').onclick=()=>{closeModal('confirm-modal');const fn=pendingConfirm;pendingConfirm=null;fn?.()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeModal(b.dataset.close));
+document.getElementById('about-open').onclick=()=>openModal('about-modal');
+document.getElementById('settings-open').onclick=()=>{syncSettings();openModal('settings-modal')};
+document.getElementById('fullscreen').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else if(document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen();else throw Error('unsupported')}catch{notify(tr('Layar penuh tidak tersedia dalam browser ini.','Fullscreen is unavailable in this browser.'))}};
+function showPage(index,scroll=true,play=true){if(index<0||index>10)return;audioManager.stop();state.page=index;state.visited.add(index);document.querySelectorAll('.page').forEach((p,i)=>p.classList.toggle('active',i===index));if(play)audioManager.speak(index);else{document.getElementById('narration-script').textContent=narrationScripts[index];document.getElementById('narration-page').textContent=`Halaman ${index+1} dari 11`}document.getElementById('page-progress').style.width=((index+1)/11*100)+'%';document.getElementById('page-count').textContent=tr(`Halaman ${index+1} dari 11`,`Page ${index+1} of 11`);document.getElementById('prev').hidden=index===0;document.getElementById('next').hidden=index===0||index===10;document.getElementById('next').textContent=index===8?tr('Selesai →','Finish →'):tr('Lanjut →','Next →');if(index===4||index===6||index===7)drawPageCharts();if(index===10)renderActivities();if(index===8)updateEvalProgress();if(scroll)window.scrollTo({top:0,behavior:'smooth'})}
+const heroArt=document.querySelector('#page-0 .hero-art');if(heroArt){const moveHero=(x,y)=>{const rect=heroArt.getBoundingClientRect();const px=Math.max(-1,Math.min(1,(x-(rect.left+rect.width/2))/(rect.width/2)));const py=Math.max(-1,Math.min(1,(y-(rect.top+rect.height/2))/(rect.height/2)));heroArt.style.setProperty('--pointer-x',`${px*10}px`);heroArt.style.setProperty('--pointer-y',`${py*8}px`)};heroArt.addEventListener('pointermove',e=>moveHero(e.clientX,e.clientY));heroArt.addEventListener('pointerleave',()=>{heroArt.style.setProperty('--pointer-x','0px');heroArt.style.setProperty('--pointer-y','0px')})}document.getElementById('start').onclick=()=>{audioManager.started=true;showPage(1)};
+document.getElementById('narration-play').onclick=()=>{if(!audioManager.available){audioManager.stop();return}if(audioManager.active&&speechSynthesis.speaking){if(speechSynthesis.paused)audioManager.resume();else speechSynthesis.pause();document.getElementById('narration-status').textContent=speechSynthesis.paused?'Narasi dijeda':'Narasi sedang dibacakan'}else audioManager.speak(state.page,true)};
+document.getElementById('narration-stop').onclick=()=>audioManager.stop();
+document.getElementById('narration-text').onclick=()=>{const e=document.getElementById('narration-script');const hidden=e.hidden;e.hidden=!hidden;document.getElementById('narration-text').setAttribute('aria-expanded',String(hidden))};
+document.getElementById('prev').onclick=()=>showPage(state.page-1);
+document.getElementById('next').onclick=()=>showPage(state.page+1);
+document.getElementById('go-home').onclick=()=>showPage(0);
+document.getElementById('finish').onclick=()=>{notify(tr('Sesi selesai. Pekerjaanmu tetap tersedia selama aplikasi ini terbuka.','Session finished. Your work remains available while this app stays open.'));showPage(0)};
+const instructionsA=[['Massa Benda 1','Mengatur massa benda pertama dan memengaruhi gaya.','Mass of Object 1','Adjusts the first mass and affects force.'],['Massa Benda 2','Mengatur massa benda kedua dan memengaruhi gaya.','Mass of Object 2','Adjusts the second mass and affects force.'],['Jarak Antarpusat','Jarak antara pusat kedua benda, bukan antara permukaannya.','Center Distance','Distance between object centers, not surfaces.'],['Vektor Gaya Gravitasi','Dua gaya sama besar dan berlawanan arah, masing-masing menuju benda lain.','Force Vectors','Equal and opposite forces, each directed toward the other object.'],['Nilai Gaya Gravitasi','Hasil perhitungan ditampilkan dalam newton (N).','Gravitational Force','Calculated force is shown in newtons (N).'],['Dropdown Skenario Objek','Mengubah bentuk ilustrasi tanpa mengubah nilai fisika.','Object Shape Menu','Changes the illustration without changing physics values.']];
+const instructionsB=[['Catat Data','Menyimpan kondisi simulasi saat ini.','Record Data','Saves the current simulation values.'],['Lihat Grafik','Menampilkan grafik dari data yang dicatat.','View Graph','Shows a graph of recorded data.'],['Reset','Mengembalikan parameter awal dan membersihkan data eksperimen terkait.','Reset','Restores initial parameters and clears the relevant experiment.'],['Ekspor Data','Mengunduh data aktual sebagai CSV dan grafik sebagai PNG.','Export Data','Downloads actual data as CSV and the graph as PNG.'],['Pengaturan Ukuran Tampilan','Pilihan Kecil, Normal, dan Besar tersedia pada Pengaturan.','Interface Size','Small, Normal and Large options are in Settings.']];
+function escapeHTML(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function listInstructions(){for(const [id,items] of [['instruction-controls',instructionsA],['instruction-support',instructionsB]])document.getElementById(id).innerHTML=items.map((v,i)=>`<div class="list-line"><b>${i+1}. ${escapeHTML(state.prefs.lang==='en'?v[2]:v[0])}</b><div class="small-note">${escapeHTML(state.prefs.lang==='en'?v[3]:v[1])}</div></div>`).join('')}
+function formField(key,label,placeholder='Tuliskan jawabanmu di sini…'){return `<label class="field" for="${key}">${escapeHTML(label)}</label><textarea id="${key}" data-answer="${key}" placeholder="${escapeHTML(tr(placeholder,'Write your answer here…'))}"></textarea>`}
+function statusHTML(key){return `<span class="status" id="status-${key}"></span>`}
+function actionButtons(key,submitLabel){return `<div class="row-actions mt-4"><button type="button" class="btn blue" data-save="${key}">${tr('Simpan Jawaban','Save Answers')}</button><button type="button" class="btn primary" data-submit="${key}">${submitLabel}</button>${statusHTML(key)}</div><p class="small-note">${tr('Mode demo: pengumpulan tersimpan pada browser ini. Sinkronisasi lintas perangkat memerlukan backend.','Demo mode: submissions are stored in this browser. Cross-device sync requires a backend.')}</p>`}
+function controlHTML(n,key,label,max){return `<div class="control"><label for="num-${n}-${key}">${label}</label><div class="control-pair"><input type="range" min="1" max="${max}" step="1" data-sim="${n}" data-key="${key}" id="range-${n}-${key}" aria-label="${label}"><input type="number" min="1" max="${max}" step="1" data-sim="${n}" data-key="${key}" id="num-${n}-${key}"><span>${key==='r'?'m':'kg'}</span></div></div>`}
+function experimentHTML(n){const first=n===0;return `<div class="gridwide"><article class="panel"><h2>${tr('Visualisasi Simulasi','Simulation Visualization')}</h2><label class="field" for="shape-${n}">${tr('Pilih objek benda','Choose object shape')}</label><select id="shape-${n}" data-shape="${n}"><option value="ball">${tr('Bola','Sphere')}</option><option value="cube">${tr('Kubus','Cube')}</option><option value="prism">${tr('Prisma','Prism')}</option><option value="satellite">${tr('Satelit','Satellite')}</option><option value="irregular">${tr('Benda tak beraturan','Irregular object')}</option></select><div class="sim-stage" id="stage-${n}" role="img" aria-label="${tr('Dua benda dengan gaya tarik berlawanan arah','Two objects with opposite attraction arrows')}"><div class="gravity-particles" aria-hidden="true"></div><div class="field-contours" aria-hidden="true"></div><div class="sim-status">● ${tr('SIMULASI AKTIF','SIMULATION ACTIVE')}</div><div class="sim-callout callout-pull">↔ ${tr('tarik-menarik','mutual attraction')}</div><div class="sim-callout callout-formula">F = G × m₁ × m₂ / r²</div><div class="sim-legend"><b>LEGEND</b><span style="color:#70d9ff">● Massa m₁</span><br><span style="color:#ffb366">● Massa m₂</span><br><span style="color:#8be9ff">— Jarak r</span><br><span style="color:#ffea70">➜ Gaya F</span></div><div class="distance-line" id="line-${n}"></div><div class="force-arrow" id="arrow-a-${n}"><span>→</span>F₁</div><div class="force-arrow" id="arrow-b-${n}"><span>←</span>F₂</div><div class="sim-object first" id="orb-a-${n}"><span class="center-dot"></span></div><div class="sim-object second" id="orb-b-${n}"><span class="center-dot"></span></div><div class="distance-label" id="distance-${n}"></div><div class="mass-label" id="mass-a-${n}"></div><div class="mass-label" id="mass-b-${n}"></div></div>${controlHTML(n,'m1',tr('Massa Benda 1 (m₁)','Mass of Object 1 (m₁)'),500)}${controlHTML(n,'m2',tr('Massa Benda 2 (m₂)','Mass of Object 2 (m₂)'),500)}${controlHTML(n,'r',tr('Jarak Antarpusat (r)','Center Distance (r)'),50)}<div class="mini mt-4"><b>${tr('Gaya Gravitasi (F)','Gravitational Force (F)')}</b><div class="force-value" id="force-${n}" aria-live="polite"></div><div class="small-note">${tr('G = 6,67430 × 10⁻¹¹ N·m²/kg² · g ≈ 9,8 m/s² untuk percepatan gravitasi dekat permukaan Bumi.','G = 6.67430 × 10⁻¹¹ N·m²/kg² · g ≈ 9.8 m/s² for gravitational acceleration near Earth’s surface.')}</div><div class="small-note">${tr('G adalah konstanta gravitasi universal, sedangkan g ≈ 9,8 m/s² adalah percepatan gravitasi dekat permukaan Bumi.','G is the universal gravitational constant, while g ≈ 9.8 m/s² is the gravitational acceleration near Earth’s surface.')}</div><div id="error-${n}" role="alert" class="text-red-700"></div></div></article><div class="stack"><article class="panel"><h2>${tr('Tujuan Eksperimen','Experiment Goal')}</h2><p>${first?tr('Menyelidiki bagaimana perubahan massa salah satu benda memengaruhi besar gaya gravitasi, dengan jarak antarpusat tetap.','Investigate how changing one mass affects gravity while center distance remains fixed.'):tr('Menganalisis perubahan jarak dengan massa kedua benda tetap.','Analyze how changing distance affects gravity while both masses remain fixed.')}</p><h3>${tr('Variabel dalam Eksperimen','Experiment Variables')}</h3><p>${tr('Bebas','Independent')}: ${first?'m₁':'r'} · ${tr('Terikat','Dependent')}: F · ${tr('Kontrol','Controlled')}: ${first?'m₂ dan r':'m₁ dan m₂'}</p></article><article class="panel"><h2>${tr('Prediksi Awal','Initial Prediction')}</h2><p>${first?tr('Jika massa benda 1 diperbesar sementara massa benda 2 dan jarak tetap, apa yang terjadi pada gaya gravitasi?','If mass 1 increases while mass 2 and distance remain fixed, what happens to force?'):tr('Jika jarak diperbesar sementara kedua massa tetap, apa yang terjadi pada gaya gravitasi?','If distance increases while both masses remain fixed, what happens to force?')}</p><div id="prediction-${n}"></div></article><article class="panel"><h2>${tr('Data Eksperimen','Experiment Data')}</h2><div class="table-scroll"><table><thead><tr><th>No.</th><th>m₁ (kg)</th><th>m₂ (kg)</th><th>r (m)</th><th>F (N)</th><th>${tr('Aksi','Action')}</th></tr></thead><tbody id="experiment-rows-${n}"></tbody></table></div><div class="row-actions mt-3"><button class="btn blue" type="button" data-record="${n}">${tr('＋ Catat Data','＋ Record Data')}</button><button class="btn" type="button" data-reset-experiment="${n}">${tr('↺ Reset','↺ Reset')}</button></div></article><article class="panel"><h2>${tr('Panduan Eksperimen','Experiment Guide')}</h2><ol class="pl-5">${(first?[tr('Atur m₁; jaga m₂ dan r tetap.','Adjust m₁; keep m₂ and r fixed.'),tr('Amati perubahan nilai F.','Observe the change in F.'),tr('Catat data secara bertahap.','Record several measurements.'),tr('Analisis grafik pada halaman berikutnya.','Analyze the graph on the next page.')]:[tr('Pertahankan kedua massa.','Keep both masses fixed.'),tr('Ubah jarak r secara bertahap.','Change distance r gradually.'),tr('Amati posisi benda dan F.','Observe object positions and F.'),tr('Catat beberapa variasi jarak.','Record several distances.')]).map(x=>`<li>${x}</li>`).join('')}</ol>${first?'':`<div class="goldbox">${tr('Pastikan hanya jarak antarpusat yang diubah, sedangkan massa benda 1 dan massa benda 2 tetap. Gunakan variasi jarak yang cukup berbeda.','Change only the distance; keep both masses fixed. Try noticeably different distances.')}</div>`}</article></div></div>`}
+function predictionHTML(n){const options=n===0?[[tr('A. Bertambah','A. Increases'),'a'],[tr('B. Berkurang','B. Decreases'),'b'],[tr('C. Tetap','C. Stays the same'),'c']]:[[tr('Semakin besar jarak, semakin kecil gaya gravitasi (berbanding terbalik dengan kuadrat jarak).','Larger distance means smaller force (inverse-square relationship).'),'a'],[tr('Gaya gravitasi tetap.','Force stays the same.'),'b'],[tr('Semakin besar jarak, semakin besar gaya gravitasi.','Force increases as distance increases.'),'c'],[tr('Tidak dapat diprediksi.','Cannot be predicted.'),'d']];document.getElementById('prediction-'+n).innerHTML=options.map(([text,value])=>`<label class="choice"><input type="radio" name="prediction-${n}" value="${value}" ${state.pred[n]===value?'checked':''}>${text}</label>`).join('')}
+function worksheetHTML(n){let first=n===0,key='lkpd'+(n+1);return `<div class="grid2"><article class="panel"><h2>${tr('Tabel Hasil Pengamatan','Observation Table')}</h2><div class="table-scroll"><table><thead><tr><th>No.</th><th>m₁ (kg)</th><th>m₂ (kg)</th><th>r (m)</th><th>F (N)</th></tr></thead><tbody id="worksheet-rows-${n}"></tbody></table></div><p class="small-note" id="empty-${n}"></p></article><article class="panel"><h2>${tr('Grafik Hasil Eksperimen','Experiment Graph')}</h2><div class="chart-box"><canvas id="chart-${n}" role="img" aria-label="${first?'Grafik massa dan gaya':'Grafik jarak dan gaya'}"></canvas></div><p class="small-note">${first?tr('Sumbu-X: Massa Benda 1 (kg)','X-axis: Mass of Object 1 (kg)'):tr('Sumbu-X: Jarak Antarpusat (m)','X-axis: Center Distance (m)')} · ${tr('Sumbu-Y: Gaya Gravitasi (N)','Y-axis: Gravitational Force (N)')}</p></article><article class="panel"><h2>${tr('Pertanyaan Analisis','Analysis Questions')}</h2>${formField(key+'-a',first?tr('1. Bagaimana perubahan gaya gravitasi saat m₁ meningkat, dengan m₂ dan r tetap?','1. How does force change when m₁ increases with m₂ and r fixed?'):tr('1. Bagaimana perubahan gaya gravitasi saat jarak meningkat, dengan kedua massa tetap?','1. How does force change as distance increases with both masses fixed?'))}${formField(key+'-b',tr('2. Apakah hasil eksperimen sesuai dengan prediksi awalmu? Jelaskan.','2. Did the results match your prediction? Explain.'))}</article><article class="panel"><h2>${tr('Kesimpulan Sementara','Initial Conclusion')}</h2>${formField(key+'-c',first?tr('Dengan m₂ dan jarak tetap, semakin besar m₁, maka gaya gravitasi cenderung ….','With m₂ and distance fixed, increasing m₁ makes force tend to …'):tr('Dengan kedua massa tetap, semakin besar jarak antarpusat, maka gaya gravitasi cenderung ….','With both masses fixed, increasing distance makes force tend to …'))}<h3>${tr('Hubungkan dengan Hukum Newton','Connect to Newton’s Law')}</h3><div class="formula">F = G × (m₁ × m₂) / r²</div>${formField(key+'-d',tr('Apakah hasilmu sesuai dengan persamaan Newton? Jelaskan berdasarkan datamu.','Do your results agree with Newton’s equation? Explain using your data.'))}</article></div><div class="panel mt-4"><div class="row-actions"><button type="button" class="btn blue" data-save="${key}">${tr('Simpan Jawaban','Save Answers')}</button><button type="button" class="btn" data-export-csv="${n}">${tr('Unduh Data (CSV)','Download Data (CSV)')}</button><button type="button" class="btn" data-export-png="${n}">${tr('Unduh Grafik (PNG)','Download Graph (PNG)')}</button><button type="button" class="btn primary" data-submit="${key}">${tr('Kumpulkan LKPD','Submit Worksheet')}</button>${statusHTML(key)}</div><p class="small-note">${tr('Mode demo: pengumpulan tersimpan pada browser ini. Sinkronisasi lintas perangkat memerlukan backend.','Demo mode: submissions are stored in this browser. Cross-device sync requires a backend.')}</p><div class="goldbox mt-3">${tr('Tips Analisis: bandingkan pola pada tabel dan grafik dengan F = G × (m₁ × m₂) / r².','Analysis tip: compare your table and graph with F = G × (m₁ × m₂) / r².')}</div></div>`}
+function synthesisHTML(){return `<div class="grid2"><article class="panel"><h2>${tr('Perbandingan Hasil Eksperimen','Compare Experiment Results')}</h2><div class="mini"><h3>${tr('Eksperimen 1 · Pengaruh Massa','Experiment 1 · Mass')}</h3><p>${tr('Diubah: m₁. Tetap: m₂ dan r.','Changed: m₁. Fixed: m₂ and r.')}</p><div class="chart-box"><canvas id="chart-compare-0"></canvas></div></div><div class="mini mt-3"><h3>${tr('Eksperimen 2 · Pengaruh Jarak','Experiment 2 · Distance')}</h3><p>${tr('Diubah: r. Tetap: m₁ dan m₂.','Changed: r. Fixed: m₁ and m₂.')}</p><div class="chart-box"><canvas id="chart-compare-1"></canvas></div></div>${formField('synth-a',tr('Apa perbedaan pola hubungan pada kedua eksperimen?','How do the relationship patterns differ?'))}${formField('synth-b',tr('Mengapa kedua eksperimen menunjukkan pola berbeda?','Why do the experiments show different patterns?'))}</article><div class="stack"><article class="panel"><h2>${tr('Hukum Gravitasi Universal Newton','Newton’s Law of Universal Gravitation')}</h2><div class="formula">F = G × (m₁ × m₂) / r²</div><p>F (N) · G = 6,67430 × 10⁻¹¹ N·m²/kg² · m₁, m₂ (kg) · r (m)</p><h3>${tr('Lengkapi Pernyataan Berikut','Complete the Statements')}</h3><div id="concept-choices"></div></article><article class="panel"><h2>${tr('Penerapan dalam Kehidupan Sehari-hari','Real-World Application')}</h2><div class="mini text-center text-5xl" role="img" aria-label="Bumi dan benda langit terpisah jarak r">🌎 — r — 🌕</div>${formField('synth-c',tr('Bagaimana hubungan massa dan jarak menjelaskan interaksi Bumi dengan benda di sekitarnya? Berikan contoh nyata.','How do mass and distance explain Earth’s gravitational interactions? Give an example.'))}</article></div></div><div class="panel mt-4">${actionButtons('synth',tr('Kumpulkan Jawaban','Submit Answers'))}</div>`}
+const concepts=[['F berbanding lurus dengan …','F is directly proportional to …',['hasil kali massa','kuadrat jarak','waktu'],'0'],['F berbanding terbalik dengan …','F is inversely proportional to …',['massa benda 1','kuadrat jarak','jumlah massa'],'1'],['Jika massa diperbesar, F akan …','If mass increases, F will …',['berkurang','tetap','bertambah'],'2'],['Jika jarak diperbesar, F akan …','If distance increases, F will …',['berkurang','bertambah','tetap'],'0']];
+function conceptHTML(){document.getElementById('concept-choices').innerHTML=concepts.map((c,i)=>`<label class="field" for="concept-${i}">${i+1}. ${state.prefs.lang==='en'?c[1]:c[0]}</label><select id="concept-${i}" data-concept="${i}"><option value="">${tr('Pilih jawaban','Choose an answer')}</option>${c[2].map((option,j)=>`<option value="${j}">${escapeHTML(state.prefs.lang==='en'?({'hasil kali massa':'the product of the masses','kuadrat jarak':'the square of the distance','waktu':'time','massa benda 1':'mass 1','jumlah massa':'the sum of the masses','berkurang':'decrease','tetap':'stay the same','bertambah':'increase'}[option]):option)}</option>`).join('')}</select><p class="small-note" id="concept-feedback-${i}"></p>`).join('');document.querySelectorAll('[data-concept]').forEach(sel=>{sel.value=state.answers['concept-'+sel.dataset.concept]??'';feedbackConcept(+sel.dataset.concept)})}
+const questions=[{q:['Jika m₁ menjadi dua kali lipat dan variabel lain tetap, F menjadi …','If m₁ doubles with all else fixed, F becomes …'],o:[['setengahnya','half'],['dua kali','twice'],['empat kali','four times'],['tetap','unchanged'],['nol','zero']],key:1},{q:['Jika r menjadi dua kali lipat dan kedua massa tetap, F menjadi …','If r doubles with masses fixed, F becomes …'],o:[['dua kali','twice'],['setengahnya','half'],['seperempatnya','one quarter'],['empat kali','four times'],['tetap','unchanged']],key:2},{q:['Persamaan yang tepat untuk gaya gravitasi universal adalah …','Which equation describes universal gravitation?'],o:[['F = Gm₁m₂r²','F = Gm₁m₂r²'],['F = Gr²/(m₁m₂)','F = Gr²/(m₁m₂)'],['F = G(m₁ + m₂)/r','F = G(m₁ + m₂)/r'],['F = Gm₁m₂/r²','F = Gm₁m₂/r²'],['F = m₁m₂/G','F = m₁m₂/G']],key:3}];
+function evaluationHTML(){return `<div class="panel mb-4"><h2>${tr('Petunjuk Pengerjaan','Instructions')}</h2><p>${tr('Kerjakan 3 pilihan ganda, 3 jawaban singkat, dan 2 refleksi. Pilih satu jawaban A–E untuk setiap soal pilihan ganda.','Complete 3 multiple-choice questions, 3 short answers and 2 reflections. Select one answer A–E for each multiple-choice question.')}</p><div class="row-actions"><strong id="timer-display">30:00</strong><button class="btn blue" type="button" id="timer-start">${tr('Mulai','Start')}</button><button class="btn" type="button" id="timer-pause">${tr('Jeda','Pause')}</button><button class="btn" type="button" id="timer-reset">Reset</button><span class="status" id="eval-progress"></span></div></div><div class="grid2"><article class="panel"><h2>${tr('Uji Pemahaman · Pilihan Ganda','Understanding · Multiple Choice')}</h2>${questions.map((q,i)=>`<fieldset class="mb-5"><legend class="font-bold">${i+1}. ${state.prefs.lang==='en'?q.q[1]:q.q[0]}</legend>${q.o.map((o,j)=>`<label class="choice"><input type="radio" name="mc-${i}" value="${j}" ${state.answers['mc-'+i]===String(j)?'checked':''}>${'ABCDE'[j]}. ${state.prefs.lang==='en'?o[1]:o[0]}</label>`).join('')}<p class="mc-feedback small-note" id="mc-feedback-${i}" aria-live="polite"></p></fieldset>`).join('')}</article><article class="panel"><h2>${tr('Jawaban Singkat dan Refleksi Diri','Short Answers and Reflection')}</h2>${formField('eval-a',tr('Jelaskan pengaruh massa benda terhadap gaya gravitasi.','Explain how mass affects gravitational force.'))}${formField('eval-b',tr('Jelaskan pengaruh jarak antarpusat terhadap gaya gravitasi.','Explain how center distance affects gravitational force.'))}${formField('eval-c',tr('Berikan contoh fenomena gravitasi dan jelaskan peran massa serta jarak.','Give a gravity example and explain the roles of mass and distance.'))}<h3>${tr('Refleksi Diri','Reflection')}</h3>${formField('eval-d',tr('Apa hal baru yang kamu pelajari?','What did you learn?'))}${formField('eval-e',tr('Bagaimana eksperimen virtual membantumu memahami gravitasi?','How did the virtual experiment help you understand gravity?'))}</article></div><div class="panel mt-4">${actionButtons('eval',tr('Kumpulkan Evaluasi','Submit Assessment'))}<p id="score-report" class="font-bold"></p></div>`}
+function renderExamples(){const items=[['🛰️','Bumi dan Satelit','Gravitasi Bumi membantu mempertahankan satelit pada orbitnya.','Earth and Satellites','Earth’s gravity helps keep satellites in orbit.'],['🌕','Bulan dan Pasang Surut','Tarikan Bulan dan Matahari memengaruhi pasang surut.','Moon and Tides','The Moon and Sun influence ocean tides.'],['🍎','Buah Jatuh','Buah jatuh ke arah Bumi akibat gaya gravitasi.','Falling Fruit','Fruit falls toward Earth because of gravity.'],['🪐','Pergerakan Planet','Gravitasi Matahari berperan dalam orbit planet.','Planetary Motion','The Sun’s gravity shapes planetary orbits.']];document.getElementById('examples').innerHTML=items.map(x=>`<div class="mini mb-3"><b>${x[0]} ${state.prefs.lang==='en'?x[3]:x[1]}</b><p>${state.prefs.lang==='en'?x[4]:x[2]}</p></div>`).join('')}
+function renderDynamic(){listInstructions();renderExamples();for(let n=0;n<2;n++){document.getElementById('experiment-'+(n+1)).innerHTML=experimentHTML(n);document.getElementById('worksheet-'+(n+1)).innerHTML=worksheetHTML(n);predictionHTML(n);updateSimulation(n);renderRows(n)}document.getElementById('synthesis-content').innerHTML=synthesisHTML();conceptHTML();document.getElementById('evaluation-content').innerHTML=evaluationHTML();Object.keys(state.answers).forEach(key=>{const e=document.getElementById(key);if(e&&e.matches('textarea'))e.value=state.answers[key]});updateStatuses();updateTimer();updateEvalProgress();renderActivities()}
+function scientific(n){return n.toExponential(3).replace('e-',' × 10⁻').replace('e+',' × 10⁺').replace(/⁻(\d+)/,(m,d)=>'⁻'+d.split('').map(x=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+x]).join('')).replace(/⁺(\d+)/,(m,d)=>'⁺'+d.split('').map(x=>'⁰¹²³⁴⁵⁶⁷⁸⁹'[+x]).join(''))}
+function force(s){return G*s.m1*s.m2/(s.r*s.r)}
+function updateSimulation(n){const s=state.sim[n];for(const key of ['m1','m2','r'])for(const type of ['range','num']){let input=document.getElementById(`${type}-${n}-${key}`);if(input&&document.activeElement!==input)input.value=s[key]}document.getElementById('shape-'+n).value=s.shape;document.getElementById('force-'+n).textContent=scientific(force(s))+' N';const stage=document.getElementById('stage-'+n);if(stage){stage.style.setProperty('--mass-a',String(s.m1/500));stage.style.setProperty('--mass-b',String(s.m2/500));stage.style.setProperty('--distance-density',String(1.25-(s.r-1)/50));stage.style.setProperty('--force-strength',String(Math.min(1.25,Math.max(.45,force(s)/G/1000))))}const delta=16+(s.r-1)/49*23,left=50-delta,right=50+delta;let a=document.getElementById('orb-a-'+n),b=document.getElementById('orb-b-'+n);for(const [orb,m,pos] of [[a,s.m1,left],[b,s.m2,right]]){let size=36+Math.sqrt(m/500)*54;orb.style.width=size+'px';orb.style.height=size+'px';orb.style.left=pos+'%';orb.className='sim-object '+(orb===a?'first':'second')+' '+(s.shape==='ball'?'':s.shape)}document.getElementById('line-'+n).style.left=left+'%';document.getElementById('line-'+n).style.width=(right-left)+'%';document.getElementById('arrow-a-'+n).style.left=(left+5)+'%';document.getElementById('arrow-b-'+n).style.left=(right-8)+'%';for(const [id,pos,m] of [[`mass-a-${n}`,left,s.m1],[`mass-b-${n}`,right,s.m2]]){let el=document.getElementById(id);el.style.left=pos+'%';el.textContent=(id.includes('mass-a')?'m₁':'m₂')+' = '+m+' kg'}document.getElementById('distance-'+n).textContent='r = '+s.r+' m'}
+function renderRows(n){const body=document.getElementById('experiment-rows-'+n),wbody=document.getElementById('worksheet-rows-'+n);const rows=state.rows[n];body.innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.m1}</td><td>${r.m2}</td><td>${r.r}</td><td>${scientific(r.f)}</td><td><button class="icon-button danger" type="button" data-delete="${n}" data-id="${r.id}" title="${tr('Hapus baris','Delete row')}" aria-label="${tr('Hapus baris','Delete row')} ${i+1}">🗑</button></td></tr>`).join('');wbody.innerHTML=rows.map((r,i)=>`<tr><td>${i+1}</td><td>${r.m1}</td><td>${r.m2}</td><td>${r.r}</td><td>${scientific(r.f)}</td></tr>`).join('');document.getElementById('empty-'+n).textContent=rows.length?'':tr(`Belum ada data. Kembali ke Eksperimen ${n+1} untuk mencatat hasil.`,`No data yet. Return to Experiment ${n+1} to record results.`)}
+document.addEventListener('input',e=>{if(e.target.matches('[data-sim]')){const n=+e.target.dataset.sim,key=e.target.dataset.key,max=key==='r'?50:500,value=Number(e.target.value);if(!Number.isFinite(value)||value<1||value>max){document.getElementById('error-'+n).textContent=tr(`Masukkan ${key==='r'?'jarak 1–50 m':'massa 1–500 kg'}.`,`Enter ${key==='r'?'a distance of 1–50 m':'a mass of 1–500 kg'}.`);return}document.getElementById('error-'+n).textContent='';state.sim[n][key]=value;document.getElementById((e.target.type==='range'?'num':'range')+'-'+n+'-'+key).value=value;updateSimulation(n)}if(e.target.matches('[data-answer]')){state.answers[e.target.dataset.answer]=e.target.value;updateEvalProgress()}});
+document.addEventListener('change',e=>{if(e.target.matches('[data-sim]')){const n=+e.target.dataset.sim,key=e.target.dataset.key;if(!e.target.validity.valid||!Number.isFinite(Number(e.target.value))){e.target.value=state.sim[n][key];notify(tr('Nilai tidak valid; nilai sebelumnya dipertahankan.','Invalid value; the previous value was kept.'))}}if(e.target.matches('[data-shape]')){state.sim[+e.target.dataset.shape].shape=e.target.value;updateSimulation(+e.target.dataset.shape)}if(e.target.name?.startsWith('prediction-'))state.pred[+e.target.name.split('-')[1]]=e.target.value;if(e.target.matches('[data-concept]')){let i=+e.target.dataset.concept;state.answers['concept-'+i]=e.target.value;feedbackConcept(i)}if(e.target.name?.startsWith('mc-')){state.answers[e.target.name]=e.target.value;updateEvalProgress()}});
+document.addEventListener('click',e=>{let b=e.target.closest('[data-record],[data-delete],[data-reset-experiment],[data-save],[data-submit],[data-export-csv],[data-export-png]');if(!b)return;if(b.dataset.record!==undefined){let n=+b.dataset.record,s=state.sim[n];state.rows[n].push({...s,f:force(s),id:crypto.randomUUID?.()||String(Date.now()+Math.random())});renderRows(n);notify(tr('Data eksperimen dicatat.','Experiment data recorded.'));return}if(b.dataset.delete!==undefined){let n=+b.dataset.delete;state.rows[n]=state.rows[n].filter(row=>row.id!==b.dataset.id);renderRows(n);notify(tr('Baris data dihapus.','Data row deleted.'));return}if(b.dataset.resetExperiment!==undefined){let n=+b.dataset.resetExperiment;ask(tr(`Reset Eksperimen ${n+1}? Parameter dan seluruh baris datanya akan dihapus, tetapi preferensi dan jawaban lain tetap ada.`,`Reset Experiment ${n+1}? Its parameters and recorded rows will be cleared; preferences and other answers remain.`),()=>{state.sim[n]={m1:100,m2:100,r:10,shape:'ball'};state.rows[n]=[];state.pred[n]='';predictionHTML(n);renderRows(n);updateSimulation(n);notify(tr('Eksperimen direset.','Experiment reset.'))});return}if(b.dataset.save){notify(tr('Jawaban tersimpan dalam sesi aplikasi ini.','Answers saved in this app session.'));return}if(b.dataset.submit){let key=b.dataset.submit;ask(tr('Tandai jawaban sebagai dikumpulkan dan siap ditinjau? Tidak ada pengiriman ke guru.','Mark these answers submitted and ready for review? Nothing is sent to a teacher.'),()=>{state.submitted[key]=new Date().toISOString();updateStatuses();if(key==='eval')showScore();notify(tr('Status pengumpulan lokal diperbarui.','Local submission status updated.'))});return}if(b.dataset.exportCsv!==undefined)downloadCSV(+b.dataset.exportCsv);if(b.dataset.exportPng!==undefined)downloadPNG(+b.dataset.exportPng)});
+function updateStatuses(){['lkpd1','lkpd2','synth','eval'].forEach(key=>{let el=document.getElementById('status-'+key);if(el)el.textContent=state.submitted[key]?tr('Sudah Dikumpulkan · '+new Date(state.submitted[key]).toLocaleString('id-ID'),'Submitted · '+new Date(state.submitted[key]).toLocaleString('en-US')):tr('Draf – Jawaban belum dikumpulkan','Draft – Not submitted')});if(state.submitted.eval)showScore()}
+function showScore(){let score=questions.reduce((count,q,i)=>count+(state.answers['mc-'+i]===String(q.key)?1:0),0);document.getElementById('score-report').textContent=tr(`Skor pilihan ganda: ${score}/3. Jawaban uraian dan refleksi belum dinilai.`,`Multiple-choice score: ${score}/3. Written answers and reflections have not been graded.`)}
+const charts={};
+function drawChart(id,n){let canvas=document.getElementById(id);if(!canvas||typeof Chart==='undefined')return;charts[id]?.destroy();const points=state.rows[n].map(r=>({x:n===0?r.m1:r.r,y:r.f})).sort((a,b)=>a.x-b.x);charts[id]=new Chart(canvas,{type:'line',data:{datasets:[{label:n===0?tr('Massa Benda 1 vs F','Mass 1 vs F'):tr('Jarak vs F','Distance vs F'),data:points,borderColor:'#1478bd',backgroundColor:'#ffce52',pointRadius:5,showLine:true,tension:0.12}]},options:{responsive:true,maintainAspectRatio:false,animation:state.prefs.animation?{duration:300}:false,plugins:{legend:{display:false}},scales:{x:{type:'linear',title:{display:true,text:n===0?tr('Massa Benda 1 (kg)','Mass of Object 1 (kg)'):tr('Jarak Antarpusat (m)','Center Distance (m)')}},y:{title:{display:true,text:tr('Gaya Gravitasi (N)','Gravitational Force (N)')},ticks:{callback:v=>Number(v).toExponential(1)}}}}})}
+function drawPageCharts(){if(state.page===4)drawChart('chart-0',0);if(state.page===6)drawChart('chart-1',1);if(state.page===7){drawChart('chart-compare-0',0);drawChart('chart-compare-1',1)}}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),12000)}
+function downloadCSV(n){if(!state.rows[n].length)return notify(tr('Belum ada data untuk diunduh.','There is no data to download.'));try{let csv='\uFEFFNo,m1 (kg),m2 (kg),r (m),F (N)\r\n'+state.rows[n].map((r,i)=>[i+1,r.m1,r.m2,r.r,r.f.toExponential(8)].join(',')).join('\r\n');downloadBlob(new Blob([csv],{type:'text/csv;charset=utf-8'}),`gravity-eksperimen-${n+1}.csv`);notify(tr('Unduhan CSV dimulai.','CSV download started.'))}catch{notify(tr('CSV tidak dapat diunduh.','Could not download CSV.'))}}
+function downloadPNG(n){
+  if(!state.rows[n].length)return notify(tr('Belum ada grafik untuk diunduh. Catat data eksperimen terlebih dahulu.','There is no graph to download. Record experiment data first.'));
+  try{
+    const rows=[...state.rows[n]].sort((a,b)=>(n===0?a.m1-b.m1:a.r-b.r));
+    const canvas=document.createElement('canvas');canvas.width=1200;canvas.height=760;
+    const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas unavailable');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,1200,760);
+    const left=125,right=1135,top=120,bottom=610;
+    const xs=rows.map(r=>n===0?r.m1:r.r),ys=rows.map(r=>r.f);
+    let xmin=Math.min(...xs),xmax=Math.max(...xs),ymax=Math.max(...ys);
+    if(xmin===xmax){xmin-=1;xmax+=1;}if(ymax<=0)ymax=1;else ymax*=1.12;
+    const px=x=>left+(x-xmin)/(xmax-xmin)*(right-left),py=y=>bottom-y/ymax*(bottom-top);
+    ctx.fillStyle='#102847';ctx.textAlign='center';ctx.font='bold 28px Arial';
+    ctx.fillText(n===0?'Grafik Massa Benda 1 terhadap Gaya Gravitasi':'Grafik Jarak Antarpusat terhadap Gaya Gravitasi',600,52);
+    ctx.font='18px Arial';ctx.fillStyle='#536784';ctx.fillText('Gravity Force Lab · Hukum Gravitasi Universal Newton',600,83);
+    ctx.font='15px Arial';ctx.strokeStyle='#d7e6f3';ctx.lineWidth=1;
+    for(let i=0;i<=5;i++){
+      const y=bottom-(bottom-top)*i/5;ctx.beginPath();ctx.moveTo(left,y);ctx.lineTo(right,y);ctx.stroke();
+      ctx.fillStyle='#536784';ctx.textAlign='right';ctx.fillText((ymax*i/5).toExponential(2),left-12,y+5);
+      const x=left+(right-left)*i/5;ctx.beginPath();ctx.moveTo(x,top);ctx.lineTo(x,bottom);ctx.stroke();
+      ctx.textAlign='center';ctx.fillText((xmin+(xmax-xmin)*i/5).toFixed(1),x,bottom+27);
+    }
+    ctx.strokeStyle='#102847';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(left,top);ctx.lineTo(left,bottom);ctx.lineTo(right,bottom);ctx.stroke();
+    ctx.fillStyle='#102847';ctx.font='bold 18px Arial';ctx.textAlign='center';
+    ctx.fillText(n===0?'Massa benda 1 (kg)':'Jarak antarpusat (m)',600,700);
+    ctx.save();ctx.translate(35,365);ctx.rotate(-Math.PI/2);ctx.fillText('Gaya gravitasi (N)',0,0);ctx.restore();
+    ctx.strokeStyle='#1569b2';ctx.lineWidth=4;ctx.beginPath();
+    rows.forEach((r,i)=>{const x=px(n===0?r.m1:r.r),y=py(r.f);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.stroke();
+    rows.forEach(r=>{ctx.beginPath();ctx.arc(px(n===0?r.m1:r.r),py(r.f),7,0,Math.PI*2);ctx.fillStyle='#ffce52';ctx.fill();ctx.strokeStyle='#1569b2';ctx.lineWidth=2;ctx.stroke()});
+    canvas.toBlob(blob=>{if(!blob)return notify(tr('PNG tidak dapat dibuat oleh browser ini.','This browser could not create the PNG.'));downloadBlob(blob,`gravity-grafik-${n+1}.png`);notify(tr('Unduhan grafik PNG dimulai.','PNG graph download started.'));},'image/png');
+  }catch(err){console.error(err);notify(tr('Grafik tidak dapat diunduh. Coba gunakan browser terbaru.','The graph could not be downloaded. Try an up-to-date browser.'))}
+}
+function feedbackConcept(i){let el=document.getElementById('concept-feedback-'+i),v=state.answers['concept-'+i];el.textContent=v===''||v===undefined?'':v===concepts[i][3]?tr('✓ Tepat!','✓ Correct!'):tr('Coba lagi: perhatikan persamaan dan hasil grafik.','Try again: review the equation and graph.');el.style.color=v===concepts[i][3]?'#16805c':'#a13f24'}
+function updateEvalProgress(){let count=[0,1,2].filter(i=>state.answers['mc-'+i]!==undefined).length+['a','b','c','d','e'].filter(k=>state.answers['eval-'+k]?.trim()).length;let el=document.getElementById('eval-progress');if(el)el.textContent=tr(`${count} dari 8 aktivitas`,`${count} of 8 activities`)}
+function updateTimer(){let e=document.getElementById('timer-display');if(e)e.textContent=String(Math.floor(state.seconds/60)).padStart(2,'0')+':'+String(state.seconds%60).padStart(2,'0')}
+function stopTimer(){clearInterval(state.timer);state.timer=null;state.running=false}
+document.addEventListener('click',e=>{if(e.target.id==='timer-start'&&!state.running&&state.seconds>0){state.running=true;state.timer=setInterval(()=>{state.seconds--;updateTimer();if(state.seconds<=0){stopTimer();notify(tr('Waktu 30 menit selesai. Jawaban tidak dikumpulkan otomatis.','The 30 minutes are up. Answers were not submitted automatically.'))}},1000)}if(e.target.id==='timer-pause')stopTimer();if(e.target.id==='timer-reset'){stopTimer();state.seconds=1800;updateTimer()}});
+function renderActivities(){let items=[[tr('Orientasi dan Tujuan','Orientation and Goals'),state.visited.has(2)],[tr('Eksperimen 1 – Pengaruh Massa','Experiment 1 – Mass'),state.rows[0].length>0],[tr('Eksperimen 2 – Pengaruh Jarak','Experiment 2 – Distance'),state.rows[1].length>0],[tr('LKPD dan Analisis Data','Worksheets and Data Analysis'),!!state.submitted.lkpd1&&!!state.submitted.lkpd2],[tr('Menemukan Hubungan Gaya Gravitasi','Discovering Gravity Relationships'),!!state.submitted.synth],[tr('Evaluasi dan Refleksi','Assessment and Reflection'),!!state.submitted.eval],[tr('Kesimpulan','Conclusion'),state.visited.has(9)]];document.getElementById('activity-list').innerHTML=items.map(([label,done],i)=>`<div class="list-line">${i+1}. ${escapeHTML(label)} <span class="${done?'done':'pending'}">· ${done?tr('Selesai','Done'):tr('Belum selesai','Not completed')}</span></div>`).join('')}
+const audioLabels=[['music','Musik','Music'],['musicVolume','Volume Musik','Music Volume'],['narration','Narasi Instruksi','Instruction Narration'],['narrationVolume','Volume Narasi','Narration Volume'],['autoMusic','Putar Musik Otomatis','Autoplay Music'],['autoNarration','Putar Narasi Otomatis','Autoplay Narration']];
+function renderAudio(){document.getElementById('audio-controls').innerHTML='<p class="small-note">Berkas musik belum tersedia.</p>'+audioLabels.map(([key,id,enLabel])=>`<label class="setting-row"><span>${state.prefs.lang==='en'?enLabel:id}</span>${key.includes('Volume')?`<input type="range" min="0" max="100" id="${key==='musicVolume'?'music-volume':'narration-volume'}" data-pref="${key}" value="${state.prefs[key]}"><strong>${state.prefs[key]}%</strong>`:`<input type="checkbox" data-pref="${key}" ${state.prefs[key]?'checked':''}>`}</label>`).join('')}
+function applyAppearance(){document.documentElement.style.setProperty('--scale',state.prefs.size);document.getElementById('app').classList.toggle('dark-mode',state.prefs.theme==='dark');document.querySelectorAll('.modal').forEach(m=>m.classList.toggle('dark-mode',state.prefs.theme==='dark'));document.body.classList.toggle('no-motion',!state.prefs.animation);document.querySelectorAll('[data-size]').forEach(b=>b.classList.toggle('active',+b.dataset.size===state.prefs.size));document.querySelectorAll('[data-theme]').forEach(b=>b.classList.toggle('active',b.dataset.theme===state.prefs.theme))}
+function syncSettings(){renderAudio();document.getElementById('setting-language').value=state.prefs.lang;document.getElementById('user-name').value=state.prefs.name;document.getElementById('animations').checked=state.prefs.animation;applyAppearance()}
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-tab]').forEach(t=>t.setAttribute('aria-selected',String(t===b)));document.querySelectorAll('.settings-tab').forEach(t=>t.classList.toggle('active',t.id==='tab-'+b.dataset.tab))});
+document.getElementById('header-language').onchange=e=>{state.prefs.lang=e.target.value;lang();syncSettings()};
+document.getElementById('setting-language').onchange=e=>{state.prefs.lang=e.target.value;lang();syncSettings()};
+document.getElementById('save-name').onclick=()=>{state.prefs.name=document.getElementById('user-name').value.trim();notify(state.prefs.name?tr('Nama berhasil disimpan.','Name saved.'):tr('Masukkan nama terlebih dahulu.','Enter a name first.'))};
+document.getElementById('edit-name').onclick=()=>{document.getElementById('user-name').focus();document.getElementById('user-name').select()};
+document.getElementById('audio-controls').addEventListener('input',e=>{if(e.target.dataset.pref){state.prefs[e.target.dataset.pref]=e.target.type==='checkbox'?e.target.checked:+e.target.value;if(e.target.type==='range')e.target.nextElementSibling.textContent=e.target.value+'%';if(e.target.dataset.pref==='narration'&&!e.target.checked)audioManager.stop()}});
+document.getElementById('mute-all').onclick=()=>{state.prefs.music=false;state.prefs.narration=false;audioManager.stop();renderAudio();notify(tr('Audio dinonaktifkan. Narasi dihentikan. Berkas musik belum tersedia.','Audio disabled. Narration stopped. Music files are unavailable.'))};
+document.getElementById('size-choices').onclick=e=>{let b=e.target.closest('[data-size]');if(b){state.prefs.size=+b.dataset.size;applyAppearance()}};
+document.getElementById('theme-choices').onclick=e=>{let b=e.target.closest('[data-theme]');if(b){state.prefs.theme=b.dataset.theme;applyAppearance()}};
+document.getElementById('animations').onchange=e=>{state.prefs.animation=e.target.checked;applyAppearance()};
+document.getElementById('save-settings').onclick=()=>{state.prefs.name=document.getElementById('user-name').value.trim();applyAppearance();notify(tr('Pengaturan berhasil disimpan.','Settings saved.'))};
+document.getElementById('reset-settings').onclick=()=>ask(tr('Kembalikan preferensi awal? Data eksperimen dan jawaban tidak akan dihapus.','Restore default preferences? Experiment data and answers will remain.'),()=>{state.prefs=defaults();applyAppearance();lang();syncSettings();notify(tr('Preferensi dikembalikan ke pengaturan awal.','Default preferences restored.'))});
+renderDynamic();applyAppearance();renderAudio();showPage(0,false,false);
+</script>
+ 
+
+<script>
+(function(){
+  'use strict';
+  const STATE_KEY='gravityForceLab.v2.state',SUBMIT_KEY='gravityForceLab.v2.submissions';
+  let currentAccount=(()=>{try{return JSON.parse(localStorage.getItem("gfl-account-session")||"null")}catch{return null}})();
+  const readJSON=(key,fallback)=>{try{const v=JSON.parse(localStorage.getItem(key));return v===null?fallback:v}catch{return fallback}};
+  function saveAppState(){try{localStorage.setItem(STATE_KEY,JSON.stringify({page:state.page,prefs:state.prefs,sim:state.sim,rows:state.rows,pred:state.pred,answers:state.answers,submitted:state.submitted,visited:[...state.visited]}))}catch(e){console.warn('Penyimpanan lokal tidak tersedia',e)}}
+  const saved=readJSON(STATE_KEY,null);
+  if(saved){
+    if(saved.prefs)state.prefs={...state.prefs,...saved.prefs};
+    if(Array.isArray(saved.sim)&&saved.sim.length===2)state.sim=saved.sim;
+    if(Array.isArray(saved.rows)&&saved.rows.length===2)state.rows=saved.rows;
+    if(Array.isArray(saved.pred))state.pred=saved.pred;
+    if(saved.answers)state.answers=saved.answers;
+    if(saved.submitted)state.submitted=saved.submitted;
+    if(Array.isArray(saved.visited))state.visited=new Set(saved.visited);
+    if(Number.isInteger(saved.page))state.page=Math.max(0,Math.min(10,saved.page));
+    renderDynamic();syncSettings();showPage(state.page,false,false);
+  }
+  function scoreMC(){return questions.reduce((n,q,i)=>n+(state.answers['mc-'+i]===String(q.key)?1:0),0)}
+  function feedbackFor(i){
+    const selected=state.answers['mc-'+i],q=questions[i],el=document.getElementById('mc-feedback-'+i);if(!el)return;
+    el.classList.remove('feedback-correct','feedback-wrong');
+    if(selected===undefined||selected===''){el.textContent='';return}
+    if(selected===String(q.key)){
+      el.textContent='✓ Benar! '+['Menggandakan salah satu massa membuat gaya gravitasi menjadi dua kali lipat.','Gaya gravitasi berbanding terbalik dengan kuadrat jarak; jarak dua kali lipat membuat gaya menjadi seperempatnya.','Persamaan yang benar adalah F = G × m₁ × m₂ / r².'][i];
+      el.classList.add('feedback-correct');
+    }else{el.textContent='✗ Belum tepat. Jawaban yang benar: '+String.fromCharCode(65+q.key)+'. '+q.o[q.key][0]+'.';el.classList.add('feedback-wrong')}
+  }
+  function updateLiveScore(){
+    const score=scoreMC(),el=document.getElementById('score-report');
+    if(el)el.textContent=`Skor sementara pilihan ganda: ${score}/3 (${Math.round(score/3*100)}%). Jawaban benar dan penjelasannya ditampilkan setelah kamu memilih jawaban.`;
+    for(let i=0;i<questions.length;i++)feedbackFor(i);
+  }
+  function submissions(){return readJSON(SUBMIT_KEY,[])}
+  function saveSubmission(type){
+    const record={id:'sub-'+Date.now()+'-'+Math.random().toString(36).slice(2,8),student:state.prefs.name||currentAccount?.username||tr('Siswa tanpa nama','Unnamed student'),
+      username:currentAccount?.role==='student'?currentAccount.username:(state.prefs.name||'siswa-tamu'),type,submittedAt:new Date().toISOString(),
+      score:type==='eval'?scoreMC():null,maxScore:type==='eval'?questions.length:null,answers:{...state.answers},
+      experimentRows:state.rows.map(rows=>rows.map(r=>({m1:r.m1,m2:r.m2,r:r.r,f:r.f}))),status:tr('Terkumpul (mode demo lokal)','Submitted (local demo mode)')};
+    const all=submissions();all.push(record);try{localStorage.setItem(SUBMIT_KEY,JSON.stringify(all));if(currentAccount?.access_token){backendRequest('submit-result',{record},currentAccount.access_token).catch(err=>notify('Tersimpan lokal, tetapi sinkronisasi online gagal: '+err.message))}return true}catch(e){notify('Penyimpanan browser penuh atau dinonaktifkan. Data belum tersimpan.');return false}
+  }
+  function renderTeacherDashboard(){
+    const holder=document.getElementById('teacher-submissions');if(!holder)return;let all=submissions().slice().reverse();if(currentAccount?.role==='teacher'&&currentAccount?.access_token){backendRequest('teacher-results',{},currentAccount.access_token).then(data=>{const rows=data.results||[];if(rows.length){holder.innerHTML=`<table><thead><tr><th>Nama siswa</th><th>Jenis</th><th>Skor PG</th><th>Waktu pengumpulan</th></tr></thead><tbody>`+rows.map(r=>`<tr><td>${escapeHTML(r.student_name||r.username||'Siswa')}</td><td>${escapeHTML((r.type||'').toUpperCase())}</td><td>${r.score===null?'—':r.score+'/'+r.max_score}</td><td>${escapeHTML(new Date(r.submitted_at).toLocaleString('id-ID'))}</td></tr>`).join('')+'</tbody></table>'}}).catch(err=>console.warn('Gagal memuat hasil online',err));}
+    if(!all.length){holder.innerHTML=`<p class="account-note">${tr('Belum ada hasil yang dikumpulkan pada browser ini.','No submissions have been collected in this browser yet.')}</p>`;return}
+    holder.innerHTML=`<table><thead><tr><th>${tr('Nama siswa','Student name')}</th><th>${tr('Jenis','Type')}</th><th>${tr('Skor PG','MC score')}</th><th>${tr('Waktu pengumpulan','Submission time')}</th><th>${tr('Ringkasan','Summary')}</th></tr></thead><tbody>`+
+      all.map(r=>`<tr><td>${escapeHTML(r.student)}</td><td>${escapeHTML(r.type.toUpperCase())}</td><td>${r.score===null?'—':r.score+'/'+r.maxScore}</td><td>${escapeHTML(new Date(r.submittedAt).toLocaleString('id-ID'))}</td><td>${escapeHTML(r.status)}</td></tr>`).join('')+'</tbody></table>';
+  }
+  function showAccountState(){
+    const current=document.getElementById('account-current'),dashboard=document.getElementById('teacher-dashboard');
+    if(current)current.innerHTML=currentAccount?`${tr('Masuk sebagai','Signed in as')} <b>${escapeHTML(currentAccount.username)}</b> <span class="role-pill">${currentAccount.role==='teacher'?tr('GURU','TEACHER'):tr('SISWA','STUDENT')}</span>`:tr('Belum masuk. Mode belajar tetap dapat digunakan.','Not signed in. Learning mode is still available.');
+    if(dashboard){dashboard.hidden=currentAccount?.role!=='teacher';if(!dashboard.hidden)renderTeacherDashboard()}
+  }
+  window.refreshAccountLanguage=showAccountState;
+  document.getElementById('account-open').addEventListener('click',()=>{showAccountState();openModal('account-modal')});
+  async function backendRequest(path,body,token){
+    const cfg=window.GFL_BACKEND_CONFIG||{};
+    if(!cfg.url||!cfg.anonKey||cfg.url.includes('YOUR_SUPABASE')) throw new Error('Backend belum dikonfigurasi. Isi URL dan anon key di backend-config.js, lalu deploy fungsi Supabase.');
+    const response=await fetch(cfg.url.replace(/\/$/,'')+'/functions/v1/'+path,{method:'POST',headers:{'Content-Type':'application/json','apikey':cfg.anonKey,'Authorization':'Bearer '+(token||cfg.anonKey)},body:JSON.stringify(body||{})});
+    const data=await response.json().catch(()=>({error:'Respons server tidak valid.'}));
+    if(!response.ok) throw new Error(data.error||'Permintaan gagal. Coba lagi.');
+    return data;
+  }
+  document.getElementById('account-form').addEventListener('submit',async e=>{
+    e.preventDefault();const role=document.getElementById('account-role').value,username=document.getElementById('account-username').value.trim(),password=document.getElementById('account-password').value;
+    const btn=e.submitter; if(btn)btn.disabled=true;
+    try{
+      const result=await backendRequest('login-username',{username,password,role});
+      currentAccount={role:result.profile.role,username:result.profile.username,fullName:result.profile.full_name,access_token:result.session.access_token,refresh_token:result.session.refresh_token,class_id:result.profile.class_id||null};
+      localStorage.setItem('gfl-account-session',JSON.stringify(currentAccount));
+      if(role==='student'){state.prefs.name=result.profile.full_name||username;const n=document.getElementById('user-name');if(n)n.value=state.prefs.name;saveAppState()}
+      showAccountState();notify(tr('Berhasil masuk ke akun.','Signed in successfully.'));
+    }catch(err){notify(err.message||tr('Login gagal. Periksa username dan kata sandi.','Login failed. Check your username and password.'))}
+    finally{if(btn)btn.disabled=false}
+  });
+  document.getElementById('account-show-register').addEventListener('click',()=>{document.getElementById('account-register-form').hidden=false;document.getElementById('account-form').hidden=true});
+  document.getElementById('account-back-login').addEventListener('click',()=>{document.getElementById('account-register-form').hidden=true;document.getElementById('account-form').hidden=false});
+  document.getElementById('account-register-form').addEventListener('submit',async e=>{
+    e.preventDefault();const btn=e.submitter;if(btn)btn.disabled=true;
+    try{
+      const result=await backendRequest('register-student',{fullName:document.getElementById('register-fullname').value.trim(),username:document.getElementById('register-username').value.trim(),password:document.getElementById('register-password').value,classCode:document.getElementById('register-class-code').value.trim()});
+      notify(result.message||'Akun siswa berhasil dibuat. Silakan login.');e.target.reset();e.target.hidden=true;document.getElementById('account-form').hidden=false;document.getElementById('account-username').value=result.username||'';document.getElementById('account-role').value='student';
+    }catch(err){notify(err.message||'Registrasi gagal. Periksa data dan kode kelas.')}
+    finally{if(btn)btn.disabled=false}
+  });
+  document.getElementById('account-logout').addEventListener('click',()=>{currentAccount=null;localStorage.removeItem('gfl-account-session');showAccountState();notify(tr('Kamu sudah keluar dari akun.','You have signed out.'))});
+  document.getElementById('teacher-export').addEventListener('click',()=>{
+    if(currentAccount?.role!=='teacher')return notify(tr('Masuk sebagai guru untuk mengunduh rekap.','Sign in as a teacher to download the summary.'));
+    const rows=submissions();if(!rows.length)return notify(tr('Belum ada hasil untuk direkap.','There are no results to summarize yet.'));
+    const header=['Nama siswa','Username','Jenis pengumpulan','Skor pilihan ganda','Skor maksimal','Waktu pengumpulan'];
+    const lines=rows.map(r=>[r.student,r.username,r.type,r.score??'',r.maxScore??'',r.submittedAt].map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
+    downloadBlob(new Blob(['\uFEFF'+header.join(',')+'\r\n'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),'rekap-gravity-force-lab.csv');
+  });
+  document.addEventListener('input',saveAppState,false);
+  document.addEventListener('change',e=>{if(e.target.matches('input[name^="mc-"]'))updateLiveScore();saveAppState()},false);
+  document.addEventListener('click',e=>{
+    const b=e.target.closest('[data-record],[data-delete],[data-reset-experiment],[data-save],[data-submit],[data-export-csv],[data-export-png]');if(!b)return;
+    if(b.dataset.save!==undefined){e.preventDefault();e.stopImmediatePropagation();saveAppState();notify('Jawaban dan progres tersimpan di browser ini.');return}
+    if(b.dataset.submit!==undefined){
+      e.preventDefault();e.stopImmediatePropagation();const type=b.dataset.submit;
+      if(type==='eval'){const score=scoreMC();state.submitted.eval=new Date().toISOString();const ok=saveSubmission('eval');updateStatuses();updateLiveScore();saveAppState();notify(ok?`Evaluasi dikumpulkan. Skor pilihan ganda: ${score}/3. Hasil tersimpan pada browser ini.`:'Evaluasi belum tersimpan.')}
+      else{state.submitted[type]=new Date().toISOString();const ok=saveSubmission(type);updateStatuses();saveAppState();notify(ok?'Jawaban dikumpulkan dan tersimpan pada browser ini.':'Jawaban belum tersimpan.')}
+      showAccountState();return;
+    }
+    if(b.dataset.record!==undefined||b.dataset.delete!==undefined||b.dataset.resetExperiment!==undefined){saveAppState();return}
+    if(b.dataset.exportCsv!==undefined){e.preventDefault();e.stopImmediatePropagation();downloadCSV(+b.dataset.exportCsv);return}
+    if(b.dataset.exportPng!==undefined){e.preventDefault();e.stopImmediatePropagation();downloadPNG(+b.dataset.exportPng);return}
+  },true);
+
+  // Indonesian-only text-to-speech. It will not silently choose an English voice.
+  audioManager.getScript=function(page=state.page){
+    return (state.prefs.lang==='en'?narrationScriptsEN:narrationScriptsID)[page]||'';
+  };
+  audioManager.updateScript=function(){
+    const script=document.getElementById('narration-script');
+    if(script)script.textContent=this.getScript(state.page);
+    const pageLabel=document.getElementById('narration-page');
+    if(pageLabel)pageLabel.textContent=state.prefs.lang==='en'?`Page ${state.page+1} of 11`:`Halaman ${state.page+1} dari 11`;
+    const status=document.getElementById('narration-status');
+    if(status && !this.active)status.textContent=state.prefs.lang==='en'?'Narration ready':'Narasi siap';
+  };
+  audioManager.speak=function(page=state.page,force=false){
+    const text=this.getScript(page);
+    document.getElementById('narration-script').textContent=text;
+    document.getElementById('narration-page').textContent=state.prefs.lang==='en'?`Page ${page+1} of 11`:`Halaman ${page+1} dari 11`;
+    if(!this.available){
+      document.getElementById('narration-status').textContent=state.prefs.lang==='en'?'This browser does not support speech narration. Please read the narration text.':'Browser ini tidak mendukung narasi suara. Silakan baca teks narasi.';
+      return;
+    }
+    if(!force&&(!this.started||!state.prefs.narration||!state.prefs.autoNarration))return;
+    speechSynthesis.cancel();
+    const voices=speechSynthesis.getVoices();
+    const wanted=state.prefs.lang==='en'?'en':'id';
+    const voice=voices.find(v=>new RegExp('^'+wanted+'(-|_)','i').test(v.lang))
+      ||voices.find(v=>v.lang.toLowerCase().startsWith(wanted));
+    const u=new SpeechSynthesisUtterance(text);
+    u.lang=state.prefs.lang==='en'?'en-US':'id-ID';
+    if(voice)u.voice=voice;
+    u.rate=.92;u.pitch=1;u.volume=Math.max(0,Math.min(1,state.prefs.narrationVolume/100));
+    u.onstart=()=>{this.active=true;document.getElementById('narration-status').textContent=state.prefs.lang==='en'?'Narration is playing':'Narasi sedang dibacakan'};
+    u.onend=()=>{this.active=false;document.getElementById('narration-status').textContent=state.prefs.lang==='en'?'Narration finished':'Narasi selesai'};
+    u.onerror=()=>{this.active=false;document.getElementById('narration-status').textContent=state.prefs.lang==='en'?'Narration could not be played. Please read the narration text.':'Narasi tidak dapat diputar. Gunakan teks narasi.'};
+    speechSynthesis.speak(u);
+  };
+  audioManager.resume=function(){if(this.available&&speechSynthesis.paused)speechSynthesis.resume();else this.speak(state.page,true)};
+  window.audioManager=audioManager;
+  audioManager.updateScript();
+  updateLiveScore();showAccountState();saveAppState();
+})();
+</script>
+
+
+<script>
+(function(){
+  const cover=document.getElementById('page-0');
+  if(!cover || !window.matchMedia || window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  cover.addEventListener('pointermove',function(e){
+    if(e.pointerType==='touch')return;
+    const r=cover.getBoundingClientRect();
+    const x=(e.clientX-r.left)/r.width-.5;
+    const y=(e.clientY-r.top)/r.height-.5;
+    cover.style.setProperty('--pointer-x',(x*5).toFixed(2)+'px');
+    cover.style.setProperty('--pointer-y',(y*5).toFixed(2)+'px');
+    const bg=cover.querySelector('.hero-art');
+    if(bg)bg.style.transform=`translate3d(${x*5}px,${y*5}px,0) rotateX(${-y*1.2}deg) rotateY(${x*1.4}deg)`;
+  });
+  cover.addEventListener('pointerleave',function(){
+    const bg=cover.querySelector('.hero-art');
+    if(bg)bg.style.transform='';
+  });
+})();
+</script>
+
+
+<script>
+document.querySelectorAll('#page-0 [data-cover-page]').forEach(function(card){
+  card.addEventListener('click',function(){
+    const page=Number(card.getAttribute('data-cover-page'));
+    if(typeof showPage==='function')showPage(page);
+  });
+});
+</script>
+
+
+
+
+</body></html>
